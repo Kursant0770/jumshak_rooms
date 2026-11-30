@@ -1,16 +1,34 @@
-# React + Vite
+# jumshak.rooms
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Уютный интернет-магазин одежды на React + Vite. Визуальный язык построен на тёплой бумажной палитре, мягкой типографике и ненавязчивых hover/scroll-анимациях.
 
-Currently, two official plugins are available:
+## Запуск
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+Сайт откроется на `/`, админка — на `/admin.html`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Production-сборка:
 
-## Expanding the ESLint configuration
+```bash
+npm run build
+npm run preview
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Что готово
+
+- компонентная витрина: Header, Hero, каталог, карточки товаров, акция, история бренда, доставка, Footer;
+- фильтрация каталога по категориям;
+- корзина с итоговой суммой и переходом в WhatsApp;
+- адаптивная мобильная версия;
+- админка для добавления, изменения и удаления товаров;
+- редактирование акции недели, промокода и её видимости;
+- локальное сохранение товаров и акции в `localStorage`, чтобы можно было развивать backend позже;
+- временные фото подключены из Unsplash: в админке можно заменить каждую ссылку на настоящую фотографию товара.
+
+## Дальнейшее подключение backend
+
+Сейчас админка работает как локальный прототип: данные сохраняются в браузере конкретного устройства. Доступ к `/admin.html` закрыт экраном входа; для локальной демонстрации пароль — `jumshak-demo`. Перед публикацией задайте `VITE_ADMIN_PASSWORD` в `.env.local`, но помните: клиентская переменная не является настоящей защитой. Следующим этапом нужно заменить `useStore` на API-клиент и добавить серверную авторизацию, загрузку фото, заказы, остатки и роли пользователей без изменения компонентов витрины.

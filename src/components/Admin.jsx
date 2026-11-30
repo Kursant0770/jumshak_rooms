@@ -2,7 +2,7 @@ import { ArrowLeft, Edit3, Plus, Save, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Logo } from './Header'
 
-const emptyProduct = { name: '', category: 'Кофточки', price: '', oldPrice: '', image: '/assets/img/p7.jpg', color: 'Молочный', badge: '', description: '' }
+const emptyProduct = { name: '', category: 'Кофточки', price: '', oldPrice: '', image: 'https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=900&q=85', color: 'Молочный', badge: '', description: '' }
 
 export default function Admin({ products, promo, setPromo, saveProduct, removeProduct }) {
   const [editing, setEditing] = useState(null)
