@@ -1,0 +1,3 @@
+import { Heart, Plus } from 'lucide-react'
+
+export default function ProductCard({ product, onAdd }) { return <article className="product-card"><div className="product-image"><img src={product.image} alt={product.name}/>{product.badge && <span className="product-badge">{product.badge}</span>}<button className="heart-button" aria-label="В избранное"><Heart size={18}/></button><button className="quick-add" onClick={() => onAdd(product)} aria-label="Добавить"><Plus size={20}/></button></div><div className="product-info"><p>{product.category} · {product.color}</p><h3>{product.name}</h3><div><b>{product.price.toLocaleString('ru-RU')} сом</b>{product.oldPrice && <del>{product.oldPrice.toLocaleString('ru-RU')} сом</del>}</div></div></article> }
