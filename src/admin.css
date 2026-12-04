@@ -1,3 +1,447 @@
-.admin-page{min-height:100vh;background:#f5f1eb;display:grid;grid-template-columns:245px 1fr}.admin-sidebar{background:#27231f;color:#f7f2eb;padding:33px 27px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}.admin-sidebar .brand{font-size:20px}.admin-sidebar .brand-mark{color:#dcc3aa}.admin-sidebar>p{font:10px 'DM Mono';text-transform:uppercase;color:#aba099;margin:18px 0 49px}.admin-sidebar nav{display:grid;gap:5px}.admin-sidebar nav a{font-size:12px;padding:12px;color:#c7beb6}.admin-sidebar nav a.active{color:white;background:rgba(255,255,255,.11)}.admin-sidebar small{font:10px/1.7 'DM Mono';color:#92877f;margin-top:auto}.admin-content{padding:54px min(7vw,100px)}.admin-content>header{display:flex;justify-content:space-between;align-items:start;margin-bottom:58px}.back-link{display:flex;align-items:center;gap:6px;font-size:11px;color:#80786e;margin-bottom:20px}.admin-content h1{font:500 40px 'Playfair Display';letter-spacing:-.04em;margin:0}.admin-content>header p{font-size:13px;color:#80786e;margin:7px 0}.notice{background:#dfe8d6;color:#4c6045;padding:9px 12px;font-size:11px}.admin-section{margin-bottom:70px}.admin-title{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px}.admin-title h2,.promo-editor h2{font:500 30px 'Playfair Display';margin:0}.admin-title h2 span{font:10px 'DM Mono';color:#80786e;vertical-align:middle;margin-left:6px}.admin-table{background:#fff}.admin-product{display:grid;grid-template-columns:55px 1fr 110px 100px 80px;align-items:center;gap:17px;padding:13px 17px;border-bottom:1px solid #eee8e0}.admin-product:last-child{border-bottom:0}.admin-product img{width:55px;height:64px;object-fit:cover}.admin-product div:nth-child(2){display:grid;gap:5px}.admin-product b{font:500 16px 'Playfair Display'}.admin-product span{font-size:10px;color:#80786e}.admin-product strong{font-size:11px}.admin-badge{font:9px 'DM Mono';text-transform:uppercase;background:#eee7de;color:#6d5847;padding:5px 7px;width:max-content}.admin-actions{display:flex;gap:5px}.admin-actions button{border:0;background:transparent;padding:6px;cursor:pointer;color:#5b4636}.admin-actions button:last-child{color:#a2594c}.promo-editor{display:grid;grid-template-columns:.75fr 1.25fr;gap:60px;background:#e9dfd4;padding:36px}.promo-editor>div>p:last-child{font-size:12px;line-height:1.7;color:#80786e;max-width:260px}.promo-form{display:grid;gap:16px}.promo-form label,.product-form label{display:grid;gap:7px}.promo-form label>span,.product-form label>span{font-size:10px;color:#80786e}input,textarea,select{border:1px solid #ded5ca;background:#fbfaf8;padding:11px 12px;font-size:12px;color:#27231f;outline-color:#5b4636}textarea{min-height:82px;resize:vertical}.two-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}.toggle{display:flex!important;align-items:center;gap:9px;color:#80786e;font-size:11px}.toggle input{accent-color:#5b4636}.modal-layer{position:fixed;inset:0;background:rgba(36,28,22,.42);z-index:30;display:grid;place-items:center;padding:20px}.product-form{width:min(570px,100%);background:#f7f4ef;padding:28px;box-shadow:0 18px 65px rgba(20,14,10,.22)}.form-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.form-head h2{font:500 28px 'Playfair Display';margin:0}.form-head button{border:0;background:none;font-size:27px;cursor:pointer}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.form-grid .wide{grid-column:1/-1}.save-product{margin-top:22px;width:100%}
-.admin-gate{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 75% 10%,#e6d8c8 0,transparent 32%),#f5f1eb}.admin-gate-card{width:min(400px,100%);padding:45px;background:#fbfaf7;box-shadow:0 22px 70px rgba(53,39,28,.12);display:grid;gap:17px}.gate-icon{height:42px;width:42px;display:grid;place-items:center;border-radius:50%;color:#f7f3ed;background:#5b4636}.admin-gate-card .eyebrow{margin:7px 0 0}.admin-gate-card h1{font:500 39px/.98 'Playfair Display';letter-spacing:-.04em;margin:0}.admin-gate-card>p:not(.eyebrow){font-size:12px;line-height:1.7;color:#80786e;margin:0}.admin-gate-card label{display:grid;gap:7px;margin-top:5px}.admin-gate-card label span{font-size:10px;color:#80786e}.admin-gate-card button{margin-top:4px}.admin-gate-card>a{font-size:11px;color:#80786e;text-align:center;text-decoration:underline}.gate-error{color:#a2594c;font-size:11px}
-@media(max-width:760px){.shell{width:min(100% - 32px,1180px)}.nav{display:none}.menu-button{display:block}.header-ig,.header-actions .icon-button:first-of-type{display:none}.hero{padding:38px 0 55px}.hero-grid,.story-grid{grid-template-columns:1fr;gap:35px}.hero h1{font-size:51px}.hero-image-wrap{max-width:330px;margin:auto}.section{padding:74px 0}.section-heading,.delivery-heading{display:block}.section-summary,.delivery-heading p{margin-top:19px;width:auto}.product-grid{grid-template-columns:repeat(2,1fr);gap:25px 11px}.quick-add{opacity:1;transform:none;width:31px;height:31px}.promo-inner,.footer-grid,.footer-bottom{display:grid;gap:25px}.story-image{max-width:365px}.delivery-cards{grid-template-columns:1fr}.delivery-cards article,.delivery-cards article:first-child{padding:25px 0;border-right:0;border-bottom:1px solid var(--line)}.admin-page{display:block}.admin-sidebar{position:static;height:auto;padding:20px}.admin-sidebar>p,.admin-sidebar small{display:none}.admin-sidebar nav{display:flex;gap:5px;margin-top:17px;overflow:auto}.admin-sidebar nav a{white-space:nowrap}.admin-content{padding:34px 16px}.admin-content>header{margin-bottom:40px}.admin-content h1{font-size:33px}.admin-title{align-items:start;gap:15px}.admin-title .button{padding:12px;font-size:10px}.admin-product{grid-template-columns:48px 1fr 68px;gap:11px;padding:11px}.admin-product img{width:48px;height:56px}.admin-product .admin-badge,.admin-product .admin-actions{display:none}.promo-editor{grid-template-columns:1fr;gap:24px;padding:23px 16px}.two-fields,.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}}
+.admin-page {
+  min-height: 100vh;
+  background: #f5f1eb;
+  display: grid;
+  grid-template-columns: 245px 1fr;
+}
+.admin-sidebar {
+  background: #27231f;
+  color: #f7f2eb;
+  padding: 33px 27px;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.admin-sidebar .brand {
+  font-size: 20px;
+}
+.admin-sidebar .brand-mark {
+  color: #dcc3aa;
+}
+.admin-sidebar > p {
+  font: 10px "DM Mono";
+  text-transform: uppercase;
+  color: #aba099;
+  margin: 18px 0 49px;
+}
+.admin-sidebar nav {
+  display: grid;
+  gap: 5px;
+}
+.admin-sidebar nav a {
+  font-size: 12px;
+  padding: 12px;
+  color: #c7beb6;
+}
+.admin-sidebar nav a.active {
+  color: white;
+  background: rgba(255, 255, 255, 0.11);
+}
+.admin-sidebar small {
+  font: 10px/1.7 "DM Mono";
+  color: #92877f;
+  margin-top: auto;
+}
+.admin-content {
+  padding: 54px min(7vw, 100px);
+}
+.admin-content > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  margin-bottom: 58px;
+}
+.back-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: #80786e;
+  margin-bottom: 20px;
+}
+.admin-content h1 {
+  font: 500 40px "Playfair Display";
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.admin-content > header p {
+  font-size: 13px;
+  color: #80786e;
+  margin: 7px 0;
+}
+.notice {
+  background: #dfe8d6;
+  color: #4c6045;
+  padding: 9px 12px;
+  font-size: 11px;
+}
+.admin-section {
+  margin-bottom: 70px;
+}
+.admin-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  margin-bottom: 22px;
+}
+.admin-title h2,
+.promo-editor h2 {
+  font: 500 30px "Playfair Display";
+  margin: 0;
+}
+.admin-title h2 span {
+  font: 10px "DM Mono";
+  color: #80786e;
+  vertical-align: middle;
+  margin-left: 6px;
+}
+.admin-table {
+  background: #fff;
+}
+.admin-product {
+  display: grid;
+  grid-template-columns: 55px 1fr 110px 100px 80px;
+  align-items: center;
+  gap: 17px;
+  padding: 13px 17px;
+  border-bottom: 1px solid #eee8e0;
+}
+.admin-product:last-child {
+  border-bottom: 0;
+}
+.admin-product img {
+  width: 55px;
+  height: 64px;
+  object-fit: cover;
+}
+.admin-product div:nth-child(2) {
+  display: grid;
+  gap: 5px;
+}
+.admin-product b {
+  font: 500 16px "Playfair Display";
+}
+.admin-product span {
+  font-size: 10px;
+  color: #80786e;
+}
+.admin-product strong {
+  font-size: 11px;
+}
+.admin-badge {
+  font: 9px "DM Mono";
+  text-transform: uppercase;
+  background: #eee7de;
+  color: #6d5847;
+  padding: 5px 7px;
+  width: max-content;
+}
+.admin-actions {
+  display: flex;
+  gap: 5px;
+}
+.admin-actions button {
+  border: 0;
+  background: transparent;
+  padding: 6px;
+  cursor: pointer;
+  color: #5b4636;
+}
+.admin-actions button:last-child {
+  color: #a2594c;
+}
+.promo-editor {
+  display: grid;
+  grid-template-columns: 0.75fr 1.25fr;
+  gap: 60px;
+  background: #e9dfd4;
+  padding: 36px;
+}
+.promo-editor > div > p:last-child {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #80786e;
+  max-width: 260px;
+}
+.promo-form {
+  display: grid;
+  gap: 16px;
+}
+.promo-form label,
+.product-form label {
+  display: grid;
+  gap: 7px;
+}
+.promo-form label > span,
+.product-form label > span {
+  font-size: 10px;
+  color: #80786e;
+}
+input,
+textarea,
+select {
+  border: 1px solid #ded5ca;
+  background: #fbfaf8;
+  padding: 11px 12px;
+  font-size: 12px;
+  color: #27231f;
+  outline-color: #5b4636;
+}
+textarea {
+  min-height: 82px;
+  resize: vertical;
+}
+.two-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.toggle {
+  display: flex !important;
+  align-items: center;
+  gap: 9px;
+  color: #80786e;
+  font-size: 11px;
+}
+.toggle input {
+  accent-color: #5b4636;
+}
+.modal-layer {
+  position: fixed;
+  inset: 0;
+  background: rgba(36, 28, 22, 0.42);
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.product-form {
+  width: min(570px, 100%);
+  background: #f7f4ef;
+  padding: 28px;
+  box-shadow: 0 18px 65px rgba(20, 14, 10, 0.22);
+}
+.form-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.form-head h2 {
+  font: 500 28px "Playfair Display";
+  margin: 0;
+}
+.form-head button {
+  border: 0;
+  background: none;
+  font-size: 27px;
+  cursor: pointer;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+.form-grid .wide {
+  grid-column: 1/-1;
+}
+.save-product {
+  margin-top: 22px;
+  width: 100%;
+}
+.admin-gate {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 75% 10%, #e6d8c8 0, transparent 32%), #f5f1eb;
+}
+.admin-gate-card {
+  width: min(400px, 100%);
+  padding: 45px;
+  background: #fbfaf7;
+  box-shadow: 0 22px 70px rgba(53, 39, 28, 0.12);
+  display: grid;
+  gap: 17px;
+}
+.gate-icon {
+  height: 42px;
+  width: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #f7f3ed;
+  background: #5b4636;
+}
+.admin-gate-card .eyebrow {
+  margin: 7px 0 0;
+}
+.admin-gate-card h1 {
+  font: 500 39px/0.98 "Playfair Display";
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.admin-gate-card > p:not(.eyebrow) {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #80786e;
+  margin: 0;
+}
+.admin-gate-card label {
+  display: grid;
+  gap: 7px;
+  margin-top: 5px;
+}
+.admin-gate-card label span {
+  font-size: 10px;
+  color: #80786e;
+}
+.admin-gate-card button {
+  margin-top: 4px;
+}
+.admin-gate-card > a {
+  font-size: 11px;
+  color: #80786e;
+  text-align: center;
+  text-decoration: underline;
+}
+.gate-error {
+  color: #a2594c;
+  font-size: 11px;
+}
+@media (max-width: 760px) {
+  .shell {
+    width: min(100% - 32px, 1180px);
+  }
+  .nav {
+    display: none;
+  }
+  .menu-button {
+    display: block;
+  }
+  .header-ig,
+  .header-actions .icon-button:first-of-type {
+    display: none;
+  }
+  .hero {
+    padding: 38px 0 55px;
+  }
+  .hero-grid,
+  .story-grid {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+  .hero h1 {
+    font-size: 51px;
+  }
+  .hero-image-wrap {
+    max-width: 330px;
+    margin: auto;
+  }
+  .section {
+    padding: 74px 0;
+  }
+  .section-heading,
+  .delivery-heading {
+    display: block;
+  }
+  .section-summary,
+  .delivery-heading p {
+    margin-top: 19px;
+    width: auto;
+  }
+  .product-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px 11px;
+  }
+  .quick-add {
+    opacity: 1;
+    transform: none;
+    width: 31px;
+    height: 31px;
+  }
+  .promo-inner,
+  .footer-grid,
+  .footer-bottom {
+    display: grid;
+    gap: 25px;
+  }
+  .story-image {
+    max-width: 365px;
+  }
+  .delivery-cards {
+    grid-template-columns: 1fr;
+  }
+  .delivery-cards article,
+  .delivery-cards article:first-child {
+    padding: 25px 0;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .admin-page {
+    display: block;
+  }
+  .admin-sidebar {
+    position: static;
+    height: auto;
+    padding: 20px;
+  }
+  .admin-sidebar > p,
+  .admin-sidebar small {
+    display: none;
+  }
+  .admin-sidebar nav {
+    display: flex;
+    gap: 5px;
+    margin-top: 17px;
+    overflow: auto;
+  }
+  .admin-sidebar nav a {
+    white-space: nowrap;
+  }
+  .admin-content {
+    padding: 34px 16px;
+  }
+  .admin-content > header {
+    margin-bottom: 40px;
+  }
+  .admin-content h1 {
+    font-size: 33px;
+  }
+  .admin-title {
+    align-items: start;
+    gap: 15px;
+  }
+  .admin-title .button {
+    padding: 12px;
+    font-size: 10px;
+  }
+  .admin-product {
+    grid-template-columns: 48px 1fr 68px;
+    gap: 11px;
+    padding: 11px;
+  }
+  .admin-product img {
+    width: 48px;
+    height: 56px;
+  }
+  .admin-product .admin-badge,
+  .admin-product .admin-actions {
+    display: none;
+  }
+  .promo-editor {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 23px 16px;
+  }
+  .two-fields,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .form-grid .wide {
+    grid-column: auto;
+  }
+}
