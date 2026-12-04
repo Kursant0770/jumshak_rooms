@@ -1,37 +1,59 @@
-import { LockKeyhole } from 'lucide-react'
-import { useState } from 'react'
+import { LockKeyhole } from "lucide-react";
+import { useState } from "react";
 
-const SESSION_KEY = 'jumshak-admin-authorized'
-const demoPassword = 'jumshak-demo'
+const SESSION_KEY = "jumshak-admin-authorized";
+const demoPassword = "jumshak-demo";
 
 export default function AdminGate({ children }) {
-  const [authorized, setAuthorized] = useState(() => sessionStorage.getItem(SESSION_KEY) === 'true')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const [authorized, setAuthorized] = useState(
+    () => sessionStorage.getItem(SESSION_KEY) === "true",
+  );
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
   const submit = (event) => {
-    event.preventDefault()
-    const expectedPassword = import.meta.env.VITE_ADMIN_PASSWORD || demoPassword
+    event.preventDefault();
+    const expectedPassword =
+      import.meta.env.VITE_ADMIN_PASSWORD || demoPassword;
     if (password !== expectedPassword) {
-      setError('Проверьте пароль и попробуйте ещё раз.')
-      return
+      setError("Проверьте пароль и попробуйте ещё раз.");
+      return;
     }
-    sessionStorage.setItem(SESSION_KEY, 'true')
-    setAuthorized(true)
-  }
+    sessionStorage.setItem(SESSION_KEY, "true");
+    setAuthorized(true);
+  };
 
-  if (authorized) return children
+  if (authorized) return children;
 
-  return <main className="admin-gate">
-    <form className="admin-gate-card" onSubmit={submit}>
-      <span className="gate-icon"><LockKeyhole size={20}/></span>
-      <p className="eyebrow">только для команды</p>
-      <h1>Вход в<br/><i>jumshak.rooms</i></h1>
-      <p>Введите пароль администратора, чтобы управлять товарами и акциями.</p>
-      <label><span>Пароль</span><input type="password" autoFocus value={password} onChange={(event) => setPassword(event.target.value)} /></label>
-      {error && <small className="gate-error">{error}</small>}
-      <button className="button button--dark" type="submit">Войти</button>
-      <a href="/">Вернуться к витрине</a>
-    </form>
-  </main>
+  return (
+    <main className="admin-gate">
+      <form className="admin-gate-card" onSubmit={submit}>
+        <span className="gate-icon">
+          <LockKeyhole size={20} />
+        </span>
+        <p className="eyebrow">только для команды</p>
+        <h1>
+          Вход в<br />
+          <i>jumshak.rooms</i>
+        </h1>
+        <p>
+          Введите пароль администратора, чтобы управлять товарами и акциями.
+        </p>
+        <label>
+          <span>Пароль</span>
+          <input
+            type="password"
+            autoFocus
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+        </label>
+        {error && <small className="gate-error">{error}</small>}
+        <button className="button button--dark" type="submit">
+          Войти
+        </button>
+        <a href="/">Вернуться к витрине</a>
+      </form>
+    </main>
+  );
 }
