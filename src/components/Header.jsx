@@ -1,11 +1,12 @@
 import { Heart, Menu, ShoppingBag, X } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
+import logoImage from "../assets/logo.jpg";
 
 export function Logo() {
   return (
     <Link className="brand" to="/">
-      <span className="brand-mark">♢</span>
+      <img src={logoImage} alt="Jumshak rooms" />
       <span>
         jumshak<em>.rooms</em>
       </span>

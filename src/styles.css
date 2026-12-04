@@ -60,6 +60,14 @@ select {
   gap: 9px;
   align-items: center;
 }
+
+.brand img {
+  width: 60px;
+  height: auto;
+  border-radius: 50%;
+  object-fit: contain;
+}
+
 .brand em {
   font-weight: 500;
   font-style: italic;
