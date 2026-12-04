@@ -1,4 +1,11 @@
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from "react-router-dom";
 import { useStore } from "../hooks/useStore";
 import AdminGate from "../components/AdminGate";
 import Admin from "../components/Admin";
@@ -8,11 +15,37 @@ import CatalogPage from "../containers/CatalogPage";
 import ProductPage from "../containers/ProductPage";
 import CartPage from "../containers/CartPage";
 import FavoritesPage from "../containers/FavoritesPage";
+import AboutPage from "../containers/AboutPage";
+import DeliveryPage from "../containers/DeliveryPage";
+import ContactsPage from "../containers/ContactsPage";
+
+function ScrollManager() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const id = hash.slice(1);
+      const scrollToTarget = () => {
+        const target = document.getElementById(id);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      };
+      const frame = requestAnimationFrame(() => setTimeout(scrollToTarget, 60));
+      return () => cancelAnimationFrame(frame);
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+    return undefined;
+  }, [pathname, hash]);
+
+  return null;
+}
 
 export default function AppRouter() {
   const store = useStore();
   return (
     <BrowserRouter>
+      <ScrollManager />
       <Routes>
         <Route
           element={
@@ -22,6 +55,9 @@ export default function AppRouter() {
                 0,
               )}
               favoriteCount={store.favorites.length}
+              brandInfo={store.brandInfo}
+              toast={store.toast}
+              onDismissToast={store.dismissToast}
             />
           }
         >
@@ -31,9 +67,11 @@ export default function AppRouter() {
               <HomePage
                 products={store.products}
                 promo={store.promo}
+                brandInfo={store.brandInfo}
                 onAdd={store.addToCart}
                 favorites={store.favorites}
                 onToggleFavorite={store.toggleFavorite}
+                onShowToast={store.showToast}
               />
             }
           />
@@ -51,7 +89,30 @@ export default function AppRouter() {
           <Route
             path="/catalog/:productId"
             element={
-              <ProductPage products={store.products} onAdd={store.addToCart} />
+              <ProductPage
+                products={store.products}
+                brandInfo={store.brandInfo}
+                onAdd={store.addToCart}
+                favorites={store.favorites}
+                onToggleFavorite={store.toggleFavorite}
+              />
+            }
+          />
+          <Route
+            path="/about"
+            element={<AboutPage brandInfo={store.brandInfo} />}
+          />
+          <Route
+            path="/delivery"
+            element={<DeliveryPage brandInfo={store.brandInfo} />}
+          />
+          <Route
+            path="/contacts"
+            element={
+              <ContactsPage
+                brandInfo={store.brandInfo}
+                onShowToast={store.showToast}
+              />
             }
           />
           <Route
@@ -71,9 +132,12 @@ export default function AppRouter() {
               <CartPage
                 cart={store.cart}
                 total={store.cartTotal}
+                promo={store.promo}
+                brandInfo={store.brandInfo}
                 onClear={store.clearCart}
                 onUpdateQuantity={store.updateQuantity}
                 onRemove={store.removeFromCart}
+                onShowToast={store.showToast}
               />
             }
           />

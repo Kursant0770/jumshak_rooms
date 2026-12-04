@@ -1,47 +1,101 @@
-import { Outlet } from "react-router-dom";
+import { ArrowUp } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link, Outlet } from "react-router-dom";
 import Header from "../components/Header";
+import { Reveal, ToastBanner } from "../components/Motion";
+import { buildWhatsAppUrl } from "../hooks/useStore";
 
-function Footer() {
+function Footer({ brandInfo }) {
+  const waHref = buildWhatsAppUrl(brandInfo?.whatsappNumber);
   return (
     <footer id="contacts">
       <div className="shell footer-grid">
-        <div>
+        <Reveal>
           <p className="eyebrow">давайте дружить</p>
           <h2>
             Напишите нам —<br />
             подберём <i>ваше.</i>
           </h2>
-        </div>
-        <div className="footer-links">
-          <a href="https://wa.me/996700000000" target="_blank" rel="noreferrer">
-            WhatsApp <span>↗</span>
-          </a>
+        </Reveal>
+        <Reveal className="footer-links" delay={120}>
           <a
-            href="https://www.instagram.com/jumshak.rooms/"
+            href={
+              brandInfo?.instagramUrl ||
+              "https://www.instagram.com/jumshak.rooms/"
+            }
             target="_blank"
             rel="noreferrer"
           >
-            ◎ @jumshak.rooms
+            ◎ {brandInfo?.instagramHandle || "@jumshak.rooms"} <span>↗</span>
           </a>
-          <a href="/admin">Для команды →</a>
-        </div>
+          {waHref && (
+            <a href={waHref} target="_blank" rel="noreferrer">
+              WhatsApp <span>↗</span>
+            </a>
+          )}
+          <a
+            href={
+              brandInfo?.threadsUrl || "https://www.threads.com/@jumshak.rooms"
+            }
+            target="_blank"
+            rel="noreferrer"
+          >
+            Threads <span>↗</span>
+          </a>
+          <Link to="/contacts">Все контакты →</Link>
+          <Link to="/admin">Для команды →</Link>
+        </Reveal>
       </div>
       <div className="shell footer-bottom">
         <span>© {new Date().getFullYear()} jumshak.rooms</span>
-        <span>Бишкек · с теплом к вам</span>
+        <span>{brandInfo?.city || "Бишкек"} · с теплом к вам</span>
       </div>
     </footer>
   );
 }
 
-export default function StoreLayout({ cartCount, favoriteCount }) {
+function ScrollTopButton() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > 520);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <button
+      type="button"
+      className={visible ? "scroll-top-btn is-visible" : "scroll-top-btn"}
+      aria-label="Наверх"
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+    >
+      <ArrowUp size={17} />
+    </button>
+  );
+}
+
+export default function StoreLayout({
+  cartCount,
+  favoriteCount,
+  brandInfo,
+  toast,
+  onDismissToast,
+}) {
   return (
     <>
-      <Header cartCount={cartCount} favoriteCount={favoriteCount} />
-      <main>
+      <Header
+        cartCount={cartCount}
+        favoriteCount={favoriteCount}
+        brandInfo={brandInfo}
+      />
+      <main className="page-shell">
         <Outlet />
       </main>
-      <Footer />
+      <Footer brandInfo={brandInfo} />
+      <ScrollTopButton />
+      <ToastBanner toast={toast} onDismiss={onDismissToast} />
     </>
   );
 }
