@@ -3,10 +3,14 @@ import {
   Check,
   MapPin,
   Package,
+  Search,
   SlidersHorizontal,
+  X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import { buildWhatsAppUrl } from "../hooks/useStore";
+import { Reveal, SmartImage } from "./Motion";
 import ProductCard from "./ProductCard";
 
 const storyPhoto =
@@ -22,17 +26,29 @@ export default function Shop({
 }) {
   const [filter, setFilter] = useState("Все");
   const [newestFirst, setNewestFirst] = useState(true);
-  const categories = [
-    "Все",
-    ...new Set(products.map((product) => product.category)),
-  ];
+  const [query, setQuery] = useState("");
+
+  const categories = useMemo(
+    () => ["Все", ...new Set(products.map((product) => product.category))],
+    [products],
+  );
+
   const shown = useMemo(() => {
-    const filtered =
-      filter === "Все"
-        ? products
-        : products.filter((product) => product.category === filter);
-    return newestFirst ? filtered : [...filtered].reverse();
-  }, [filter, newestFirst, products]);
+    const normalizedQuery = query.trim().toLowerCase();
+    const filtered = products.filter((product) => {
+      const matchesCategory =
+        filter === "Все" || product.category === filter;
+      if (!matchesCategory) return false;
+      if (!normalizedQuery) return true;
+      const haystack = `${product.name} ${product.category} ${product.color} ${product.description || ""}`.toLowerCase();
+      return haystack.includes(normalizedQuery);
+    });
+    const ordered = newestFirst ? filtered : [...filtered].reverse();
+    return compact ? ordered.slice(0, 3) : ordered;
+  }, [compact, filter, newestFirst, products, query]);
+
+  const isFeaturedThree = compact && shown.length === 3;
+
   return (
     <section
       className={
@@ -42,7 +58,7 @@ export default function Shop({
     >
       <div className="shell">
         {!standalone && (
-          <div className="section-heading">
+          <Reveal className="section-heading">
             <div>
               <p className="eyebrow">находите своё</p>
               <h2>
@@ -55,12 +71,16 @@ export default function Shop({
               Небольшие поставки, честные фото и вещи, которые подружатся с
               вашим гардеробом.
             </p>
-          </div>
+          </Reveal>
         )}
+
         <div className="catalog-toolbar">
-          <div className="filters">
+          <div className="filters" role="tablist" aria-label="Категории">
             {categories.map((category) => (
               <button
+                type="button"
+                role="tab"
+                aria-selected={filter === category}
                 key={category}
                 className={
                   filter === category ? "filter filter--active" : "filter"
@@ -71,32 +91,78 @@ export default function Shop({
               </button>
             ))}
           </div>
-          <button
-            className="sort-button"
-            onClick={() => setNewestFirst((value) => !value)}
+          <div className="catalog-controls">
+            {standalone && (
+              <div className="search-box">
+                <Search size={15} />
+                <input
+                  type="search"
+                  placeholder="Поиск по вещам..."
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  aria-label="Поиск по каталогу"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    className="search-clear"
+                    onClick={() => setQuery("")}
+                    aria-label="Очистить поиск"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+            )}
+            <button
+              type="button"
+              className="sort-button"
+              onClick={() => setNewestFirst((value) => !value)}
+            >
+              <SlidersHorizontal size={16} />
+              <span>{newestFirst ? "сначала новые" : "сначала ранние"}</span>
+            </button>
+          </div>
+        </div>
+
+        {shown.length > 0 ? (
+          <div
+            className={
+              isFeaturedThree
+                ? "product-grid product-grid--featured"
+                : "product-grid"
+            }
           >
-            <SlidersHorizontal size={16} />
-            {newestFirst ? "сначала новые" : "сначала ранние"}
-          </button>
-        </div>
-        <div
-          className={
-            compact ? "product-grid product-grid--featured" : "product-grid"
-          }
-        >
-          {shown.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              onAdd={onAdd}
-              isFavorite={favorites.includes(product.id)}
-              onToggleFavorite={onToggleFavorite}
-            />
-          ))}
-        </div>
+            {shown.map((product, index) => (
+              <ProductCard
+                key={`${filter}-${newestFirst}-${product.id}`}
+                product={product}
+                index={index}
+                onAdd={onAdd}
+                isFavorite={favorites.includes(product.id)}
+                onToggleFavorite={onToggleFavorite}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="empty-filter">
+            <p>По вашему запросу ничего не нашлось.</p>
+            <button
+              type="button"
+              className="button button--dark"
+              onClick={() => {
+                setFilter("Все");
+                setQuery("");
+              }}
+            >
+              Показать все вещи
+            </button>
+          </div>
+        )}
+
         {compact && (
           <Link className="all-products" to="/catalog">
-            все вещи <ArrowUpRight size={18} />
+            все вещи ({products.length}) <ArrowUpRight size={18} />
           </Link>
         )}
       </div>
@@ -108,15 +174,19 @@ export function BrandStory() {
   return (
     <section className="story section" id="about">
       <div className="shell story-grid">
-        <div className="story-image">
-          <img src={storyPhoto} alt="Образ от Jumshak" />
+        <Reveal className="story-image">
+          <SmartImage
+            src={storyPhoto}
+            alt="Образ от Jumshak"
+            fallbackTitle="jumshak.rooms · Бишкек"
+          />
           <span>
             с любовью
             <br />
             из Бишкека
           </span>
-        </div>
-        <div className="story-copy">
+        </Reveal>
+        <Reveal className="story-copy" delay={120}>
           <p className="eyebrow">немного о нас</p>
           <h2>
             Jumshak —<br />
@@ -135,32 +205,38 @@ export function BrandStory() {
               <Check size={16} /> упаковываем как подарок
             </span>
             <span>
-              <Check size={16} /> подскажем в WhatsApp
+              <Check size={16} /> подскажем в Директе
             </span>
           </div>
-        </div>
+          <Link className="text-link story-more" to="/about">
+            подробнее о бренде <span>↗</span>
+          </Link>
+        </Reveal>
       </div>
     </section>
   );
 }
 
-export function Delivery() {
+export function Delivery({ brandInfo }) {
+  const waHref = buildWhatsAppUrl(brandInfo?.whatsappNumber);
   return (
     <section className="delivery section" id="delivery">
       <div className="shell">
-        <p className="eyebrow">путь к вам</p>
-        <div className="delivery-heading">
-          <h2>
-            От нас —<br />
-            бережно <i>к вам.</i>
-          </h2>
-          <p>
-            Доставляем по всему Кыргызстану, Казахстану и России. Перед
-            отправкой всё аккуратно проверим, отпарим и упакуем.
-          </p>
-        </div>
+        <Reveal>
+          <p className="eyebrow">путь к вам</p>
+          <div className="delivery-heading">
+            <h2>
+              От нас —<br />
+              бережно <i>к вам.</i>
+            </h2>
+            <p>
+              Доставляем по всему Кыргызстану, Казахстану и России. Перед
+              отправкой всё аккуратно проверим, отпарим и упакуем.
+            </p>
+          </div>
+        </Reveal>
         <div className="delivery-cards">
-          <article>
+          <Reveal as="article" delay={40}>
             <MapPin />
             <b>Кыргызстан</b>
             <span>
@@ -168,8 +244,8 @@ export function Delivery() {
               <br />
               Регионы — 2–4 дня
             </span>
-          </article>
-          <article>
+          </Reveal>
+          <Reveal as="article" delay={120}>
             <Package />
             <b>Казахстан и Россия</b>
             <span>
@@ -177,18 +253,26 @@ export function Delivery() {
               <br />
               Пришлём трек-номер
             </span>
-          </article>
-          <article className="delivery-message">
+          </Reveal>
+          <Reveal as="article" className="delivery-message" delay={200}>
             <p>Нужна помощь с размером?</p>
             <a
-              href="https://wa.me/996700000000"
+              href={
+                waHref ||
+                brandInfo?.instagramUrl ||
+                "https://www.instagram.com/jumshak.rooms/"
+              }
               target="_blank"
               rel="noreferrer"
             >
-              Написать нам <ArrowUpRight size={17} />
+              {waHref ? "Написать в WhatsApp" : "Написать в Директ"}{" "}
+              <ArrowUpRight size={17} />
             </a>
-          </article>
+          </Reveal>
         </div>
+        <Link className="all-products" to="/delivery">
+          условия и частые вопросы <ArrowUpRight size={18} />
+        </Link>
       </div>
     </section>
   );

@@ -1,17 +1,39 @@
-import { Copy, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { Check, Copy, Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Reveal } from "./Motion";
 
-export default function Promo({ promo }) {
+export default function Promo({ promo, onShowToast }) {
   const [copied, setCopied] = useState(false);
+  const timerRef = useRef(null);
+
+  useEffect(
+    () => () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    },
+    [],
+  );
+
   if (!promo.active) return null;
+
   const copy = async () => {
-    await navigator.clipboard?.writeText(promo.code);
+    try {
+      await navigator.clipboard?.writeText(promo.code);
+    } catch {
+      // Игнорируем ограничения буфера обмена, если они есть.
+    }
     setCopied(true);
-    setTimeout(() => setCopied(false), 1600);
+    onShowToast?.(
+      `Промокод ${promo.code} скопирован`,
+      "В корзину",
+      "/cart",
+    );
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setCopied(false), 1800);
   };
+
   return (
     <section className="promo">
-      <div className="shell promo-inner">
+      <Reveal className="shell promo-inner">
         <div>
           <p className="eyebrow">
             <Sparkles size={14} />
@@ -20,11 +42,16 @@ export default function Promo({ promo }) {
           <h2>{promo.title}</h2>
           <p>{promo.text}</p>
         </div>
-        <button onClick={copy} className="promo-code">
+        <button
+          type="button"
+          onClick={copy}
+          className={copied ? "promo-code promo-code--copied" : "promo-code"}
+          aria-label={`Скопировать промокод ${promo.code}`}
+        >
           <span>{copied ? "скопировано" : promo.code}</span>
-          <Copy size={16} />
+          {copied ? <Check size={16} /> : <Copy size={16} />}
         </button>
-      </div>
+      </Reveal>
     </section>
   );
 }

@@ -1,6 +1,26 @@
-import { ArrowLeft, Edit3, Plus, Save, Trash2 } from "lucide-react";
-import { useState } from "react";
+import {
+  ArrowLeft,
+  Check,
+  Edit3,
+  LogOut,
+  Plus,
+  Save,
+  Trash2,
+  X,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { Logo } from "./Header";
+
+const CATEGORIES = [
+  "Кофточки",
+  "Кардиганы",
+  "Жакеты",
+  "Свитера",
+  "Юбки",
+  "Брюки",
+  "Аксессуары",
+];
 
 const emptyProduct = {
   name: "",
@@ -10,6 +30,8 @@ const emptyProduct = {
   image:
     "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=900&q=85",
   color: "Молочный",
+  sizes: ["Стандарт"],
+  composition: "",
   badge: "",
   description: "",
 };
@@ -17,54 +39,127 @@ const emptyProduct = {
 export default function Admin({
   products,
   promo,
+  brandInfo,
   setPromo,
+  setBrandInfo,
   saveProduct,
   removeProduct,
 }) {
   const [editing, setEditing] = useState(null);
   const [notice, setNotice] = useState("");
+  const [confirmId, setConfirmId] = useState(null);
+  const [activeTab, setActiveTab] = useState("products");
   const draft = editing || emptyProduct;
+
+  useEffect(() => {
+    if (!editing) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setEditing(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [editing]);
+
+  const showNotice = (text) => {
+    setNotice(text);
+    setTimeout(() => setNotice(""), 2600);
+  };
+
   const persistProduct = (event) => {
     event.preventDefault();
+    const parsedSizes = Array.isArray(draft.sizes)
+      ? draft.sizes
+      : String(draft.sizes || "Стандарт")
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean);
     saveProduct({
       ...draft,
+      sizes: parsedSizes.length ? parsedSizes : ["Стандарт"],
       price: Number(draft.price),
       oldPrice: draft.oldPrice ? Number(draft.oldPrice) : undefined,
     });
     setEditing(null);
-    setNotice("Товар сохранён");
-    setTimeout(() => setNotice(""), 2500);
+    showNotice("Товар сохранён");
   };
+
+  const handleDelete = (id) => {
+    if (confirmId === id) {
+      removeProduct(id);
+      setConfirmId(null);
+      showNotice("Товар удалён");
+    } else {
+      setConfirmId(id);
+      setTimeout(() => {
+        setConfirmId((curr) => (curr === id ? null : curr));
+      }, 3000);
+    }
+  };
+
   const updateDraft = (key, value) => setEditing({ ...draft, [key]: value });
+
+  const logout = () => {
+    sessionStorage.removeItem("jumshak-admin-authorized");
+    window.location.reload();
+  };
+
   return (
     <main className="admin-page">
       <aside className="admin-sidebar">
         <Logo />
         <p>управление магазином</p>
         <nav>
-          <a className="active" href="#products">
+          <a
+            className={activeTab === "products" ? "active" : ""}
+            href="#products"
+            onClick={() => setActiveTab("products")}
+          >
             Товары
           </a>
-          <a href="#promo">Акция недели</a>
-          <a href="/">Открыть витрину ↗</a>
+          <a
+            className={activeTab === "promo" ? "active" : ""}
+            href="#promo"
+            onClick={() => setActiveTab("promo")}
+          >
+            Акция недели
+          </a>
+          <a
+            className={activeTab === "contacts" ? "active" : ""}
+            href="#contacts-settings"
+            onClick={() => setActiveTab("contacts")}
+          >
+            Контакты
+          </a>
+          <Link to="/">Открыть витрину ↗</Link>
         </nav>
-        <small>
-          jumshak.rooms
-          <br />
-          локальная админка
-        </small>
+        <div className="admin-sidebar__foot">
+          <small>
+            jumshak.rooms
+            <br />
+            локальная админка
+          </small>
+          <button
+            type="button"
+            className="admin-logout"
+            onClick={logout}
+            title="Выйти из админки"
+          >
+            <LogOut size={14} /> Выйти
+          </button>
+        </div>
       </aside>
       <section className="admin-content">
         <header>
           <div>
-            <a className="back-link" href="/">
+            <Link className="back-link" to="/">
               <ArrowLeft size={16} /> К витрине
-            </a>
+            </Link>
             <h1>Добрый день ♡</h1>
-            <p>Здесь можно менять ассортимент и предложения магазина.</p>
+            <p>Здесь можно менять ассортимент, акции и контакты магазина.</p>
           </div>
           {notice && <span className="notice">{notice}</span>}
         </header>
+
         <section className="admin-section" id="products">
           <div className="admin-title">
             <div>
@@ -74,6 +169,7 @@ export default function Admin({
               </h2>
             </div>
             <button
+              type="button"
               className="button button--dark"
               onClick={() => setEditing(emptyProduct)}
             >
@@ -83,8 +179,8 @@ export default function Admin({
           <div className="admin-table">
             {products.map((product) => (
               <div className="admin-product" key={product.id}>
-                <img src={product.image} alt="" />
-                <div>
+                <img src={product.image} alt={product.name} />
+                <div className="admin-product__meta">
                   <b>{product.name}</b>
                   <span>
                     {product.category} · {product.color}
@@ -94,22 +190,41 @@ export default function Admin({
                 <span className="admin-badge">{product.badge || "—"}</span>
                 <div className="admin-actions">
                   <button
+                    type="button"
                     onClick={() => setEditing(product)}
-                    aria-label="Изменить"
+                    aria-label={`Изменить ${product.name}`}
                   >
                     <Edit3 size={17} />
                   </button>
                   <button
-                    onClick={() => removeProduct(product.id)}
-                    aria-label="Удалить"
+                    type="button"
+                    className={
+                      confirmId === product.id ? "is-confirming" : undefined
+                    }
+                    onClick={() => handleDelete(product.id)}
+                    aria-label={
+                      confirmId === product.id
+                        ? `Подтвердить удаление ${product.name}`
+                        : `Удалить ${product.name}`
+                    }
+                    title={
+                      confirmId === product.id
+                        ? "Нажмите ещё раз для удаления"
+                        : "Удалить"
+                    }
                   >
-                    <Trash2 size={17} />
+                    {confirmId === product.id ? (
+                      <Check size={17} />
+                    ) : (
+                      <Trash2 size={17} />
+                    )}
                   </button>
                 </div>
               </div>
             ))}
           </div>
         </section>
+
         <section className="admin-section promo-editor" id="promo">
           <div>
             <p className="eyebrow">витрина</p>
@@ -117,6 +232,15 @@ export default function Admin({
             <p>Этот блок показывается между каталогом и историей бренда.</p>
           </div>
           <div className="promo-form">
+            <label>
+              <span>Подзаголовок (eyebrow)</span>
+              <input
+                value={promo.eyebrow || ""}
+                onChange={(event) =>
+                  setPromo({ ...promo, eyebrow: event.target.value })
+                }
+              />
+            </label>
             <label>
               <span>Заголовок</span>
               <input
@@ -158,14 +282,76 @@ export default function Admin({
             </div>
           </div>
         </section>
+
+        <section
+          className="admin-section promo-editor"
+          id="contacts-settings"
+        >
+          <div>
+            <p className="eyebrow">связь и заказы</p>
+            <h2>Контакты магазина</h2>
+            <p>
+              Укажите реальный номер WhatsApp (например, 996700123456), чтобы
+              кнопки заказов в корзине и контактах вели напрямую в чат.
+            </p>
+          </div>
+          <div className="promo-form">
+            <label>
+              <span>Номер WhatsApp (необязательно)</span>
+              <input
+                placeholder="Например: 996700123456"
+                value={brandInfo?.whatsappNumber || ""}
+                onChange={(event) =>
+                  setBrandInfo({
+                    ...brandInfo,
+                    whatsappNumber: event.target.value,
+                  })
+                }
+              />
+            </label>
+            <label>
+              <span>Instagram</span>
+              <input
+                value={brandInfo?.instagramUrl || ""}
+                onChange={(event) =>
+                  setBrandInfo({
+                    ...brandInfo,
+                    instagramUrl: event.target.value,
+                  })
+                }
+              />
+            </label>
+            <label>
+              <span>Город</span>
+              <input
+                value={brandInfo?.city || ""}
+                onChange={(event) =>
+                  setBrandInfo({ ...brandInfo, city: event.target.value })
+                }
+              />
+            </label>
+          </div>
+        </section>
       </section>
+
       {editing && (
-        <div className="modal-layer">
+        <div
+          className="modal-layer"
+          role="dialog"
+          aria-modal="true"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setEditing(null);
+          }}
+        >
           <form className="product-form" onSubmit={persistProduct}>
             <div className="form-head">
               <h2>{draft.id ? "Изменить товар" : "Новая вещь"}</h2>
-              <button type="button" onClick={() => setEditing(null)}>
-                ×
+              <button
+                type="button"
+                aria-label="Закрыть окно"
+                onClick={() => setEditing(null)}
+              >
+                <X size={20} />
               </button>
             </div>
             <div className="form-grid">
@@ -185,11 +371,9 @@ export default function Admin({
                     updateDraft("category", event.target.value)
                   }
                 >
-                  {["Кофточки", "Кардиганы", "Рубашки", "Лонгсливы"].map(
-                    (item) => (
-                      <option key={item}>{item}</option>
-                    ),
-                  )}
+                  {CATEGORIES.map((item) => (
+                    <option key={item}>{item}</option>
+                  ))}
                 </select>
               </label>
               <label>
@@ -197,6 +381,7 @@ export default function Admin({
                 <input
                   required
                   type="number"
+                  min="1"
                   value={draft.price}
                   onChange={(event) => updateDraft("price", event.target.value)}
                 />
@@ -205,6 +390,7 @@ export default function Admin({
                 <span>Цена до скидки</span>
                 <input
                   type="number"
+                  min="0"
                   value={draft.oldPrice || ""}
                   onChange={(event) =>
                     updateDraft("oldPrice", event.target.value)
@@ -219,11 +405,33 @@ export default function Admin({
                 />
               </label>
               <label>
+                <span>Размеры (через запятую)</span>
+                <input
+                  placeholder="S, M, L или Стандарт"
+                  value={
+                    Array.isArray(draft.sizes)
+                      ? draft.sizes.join(", ")
+                      : draft.sizes || ""
+                  }
+                  onChange={(event) => updateDraft("sizes", event.target.value)}
+                />
+              </label>
+              <label>
                 <span>Бейдж</span>
                 <input
-                  placeholder="Новинка, −10%"
+                  placeholder="Новинка, Хит, 3 цвета"
                   value={draft.badge || ""}
                   onChange={(event) => updateDraft("badge", event.target.value)}
+                />
+              </label>
+              <label>
+                <span>Состав</span>
+                <input
+                  placeholder="Например: кашемир / хлопок"
+                  value={draft.composition || ""}
+                  onChange={(event) =>
+                    updateDraft("composition", event.target.value)
+                  }
                 />
               </label>
               <label className="wide">
@@ -233,8 +441,18 @@ export default function Admin({
                   onChange={(event) => updateDraft("image", event.target.value)}
                 />
               </label>
+              <label className="wide">
+                <span>Описание вещи</span>
+                <textarea
+                  placeholder="Мягкая посадка, приятная к телу ткань..."
+                  value={draft.description || ""}
+                  onChange={(event) =>
+                    updateDraft("description", event.target.value)
+                  }
+                />
+              </label>
             </div>
-            <button className="button button--dark save-product">
+            <button type="submit" className="button button--dark save-product">
               <Save size={17} /> Сохранить
             </button>
           </form>

@@ -1,5 +1,6 @@
 import { LockKeyhole } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 const SESSION_KEY = "jumshak-admin-authorized";
 const demoPassword = "jumshak-demo";
@@ -45,14 +46,17 @@ export default function AdminGate({ children }) {
             type="password"
             autoFocus
             value={password}
-            onChange={(event) => setPassword(event.target.value)}
+            onChange={(event) => {
+              setPassword(event.target.value);
+              setError("");
+            }}
           />
         </label>
         {error && <small className="gate-error">{error}</small>}
         <button className="button button--dark" type="submit">
           Войти
         </button>
-        <a href="/">Вернуться к витрине</a>
+        <Link to="/">Вернуться к витрине</Link>
       </form>
     </main>
   );
