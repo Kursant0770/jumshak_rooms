@@ -1,14 +1,10 @@
 /* A softer, editorial treatment for the product collection. */
 .product-grid--featured{grid-template-columns:1.05fr .82fr 1.13fr;align-items:start}
-.product-grid--featured .product-card:nth-child(1) .product-image{border-radius:120px 120px 8px 8px}
-.product-grid--featured .product-card:nth-child(2) .product-image{border-radius:8px 8px 105px 105px}
-.product-grid--featured .product-card:nth-child(3) .product-image{border-radius:48% 48% 7px 7px}
 .product-grid--featured .product-card:nth-child(2)::before{content:'тихая\A коллекция';white-space:pre;position:absolute;z-index:2;left:-25px;top:-38px;font:italic 20px/1 'Playfair Display';color:var(--brown);transform:rotate(-10deg)}
-.product-grid:not(.product-grid--featured) .product-card:nth-child(3n + 1) .product-image{border-radius:100px 100px 6px 6px}
-.product-grid:not(.product-grid--featured) .product-card:nth-child(3n) .product-image{border-radius:5px 5px 80px 80px}
-.product-card .product-image{box-shadow:0 16px 28px rgba(74,54,39,.055)}
+.product-card .product-image{border-radius:5px;box-shadow:0 16px 28px rgba(74,54,39,.055)}
 .product-card .product-image::after{content:'';position:absolute;inset:9px;border:1px solid rgba(255,255,255,.35);pointer-events:none}
 .catalog-page__mast{position:relative;overflow:hidden}
 .catalog-page__mast::after{content:'♡';position:absolute;right:7%;top:-33px;font:210px 'Playfair Display';color:rgba(255,255,255,.25);transform:rotate(-12deg)}
 .checkout-items article{border-radius:2px 2px 36px 2px}.checkout-summary{border-radius:90px 6px 6px 6px}
-@media(max-width:760px){.product-grid--featured{grid-template-columns:repeat(2,1fr)}.product-grid--featured .product-card:nth-child(3){grid-column:1/-1;width:calc(50% - 6px);margin-left:auto}.product-grid--featured .product-card:nth-child(2)::before{display:none}.product-grid:not(.product-grid--featured) .product-card:nth-child(3n + 1) .product-image,.product-grid:not(.product-grid--featured) .product-card:nth-child(3n) .product-image{border-radius:55px 55px 5px 5px}}
+.product-card::after,.product-card:hover::after,.product-card .product-image::after{content:none}
+@media(max-width:760px){.product-grid--featured{grid-template-columns:repeat(2,1fr)}.product-grid--featured .product-card:nth-child(3){grid-column:1/-1;width:calc(50% - 6px);margin-left:auto}.product-grid--featured .product-card:nth-child(2)::before{display:none}}
