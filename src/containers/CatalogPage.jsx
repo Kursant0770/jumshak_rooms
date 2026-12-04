@@ -1,3 +1,4 @@
+import { Reveal } from "../components/Motion";
 import Shop from "../components/Shop";
 
 export default function CatalogPage({
@@ -9,11 +10,15 @@ export default function CatalogPage({
   return (
     <section className="catalog-page">
       <div className="catalog-page__mast">
-        <p className="eyebrow">коллекция jumshak</p>
-        <h1>
-          Выбирайте <i>мягкое.</i>
-        </h1>
-        <p>Небольшие поставки вещей, которые хочется носить часто и долго.</p>
+        <Reveal>
+          <p className="eyebrow">коллекция jumshak</p>
+          <h1>
+            Выбирайте <i>мягкое.</i>
+          </h1>
+        </Reveal>
+        <Reveal delay={100}>
+          <p>Небольшие поставки вещей, которые хочется носить часто и долго.</p>
+        </Reveal>
       </div>
       <Shop
         products={products}

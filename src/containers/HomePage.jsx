@@ -5,23 +5,25 @@ import Shop, { BrandStory, Delivery } from "../components/Shop";
 export default function HomePage({
   products,
   promo,
+  brandInfo,
   onAdd,
   favorites,
   onToggleFavorite,
+  onShowToast,
 }) {
   return (
     <>
       <Hero />
       <Shop
-        products={products.slice(0, 3)}
+        products={products}
         onAdd={onAdd}
         favorites={favorites}
         onToggleFavorite={onToggleFavorite}
         compact
       />
-      <Promo promo={promo} />
+      <Promo promo={promo} onShowToast={onShowToast} />
       <BrandStory />
-      <Delivery />
+      <Delivery brandInfo={brandInfo} />
     </>
   );
 }

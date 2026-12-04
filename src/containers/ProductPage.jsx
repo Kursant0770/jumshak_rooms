@@ -1,31 +1,116 @@
-import { ArrowLeft, Check, ShoppingBag } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Camera,
+  Check,
+  Heart,
+  Ruler,
+  ShoppingBag,
+} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useState } from "react";
+import { Reveal, SmartImage } from "../components/Motion";
+import ProductCard from "../components/ProductCard";
+import { buildWhatsAppUrl } from "../hooks/useStore";
 
-export default function ProductPage({ products, onAdd }) {
-  const [size, setSize] = useState("M");
-  const { productId } = useParams();
-  const product = products.find((item) => item.id === productId);
-  if (!product)
-    return (
-      <section className="empty-page">
-        <h1>Эта вещь уже нашла свой дом.</h1>
-        <Link className="text-link" to="/catalog">
-          Вернуться в каталог
-        </Link>
-      </section>
-    );
+const sizeHints = {
+  Стандарт: "Единый размер · комфортно садится на 42–46 (S–M)",
+  S: "S · 42–44 (ОГ 84–88 см)",
+  M: "M · 44–46 (ОГ 88–94 см)",
+  L: "L · 46–48 (ОГ 94–100 см)",
+};
+
+function ProductView({
+  product,
+  products,
+  brandInfo,
+  onAdd,
+  favorites,
+  onToggleFavorite,
+}) {
+  const availableSizes =
+    Array.isArray(product.sizes) && product.sizes.length
+      ? product.sizes
+      : ["Стандарт"];
+  const gallery =
+    Array.isArray(product.images) && product.images.length
+      ? product.images
+      : product.image
+        ? [product.image]
+        : [];
+
+  const [size, setSize] = useState(availableSizes[0]);
+  const [activeImage, setActiveImage] = useState(0);
+  const [added, setAdded] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
+  const timerRef = useRef(null);
+
+  useEffect(
+    () => () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    },
+    [],
+  );
+
+  const isFavorite = favorites.includes(product.id);
+  const related = products
+    .filter((item) => item.id !== product.id)
+    .slice(0, 3);
+  const currentSrc = gallery[activeImage] || product.image;
+  const waHref = buildWhatsAppUrl(
+    brandInfo?.whatsappNumber,
+    `Здравствуйте! Подскажите, пожалуйста, по замерам для «${product.name}» (размер ${size}).`,
+  );
+
+  const handleAdd = () => {
+    onAdd(product, size);
+    setAdded(true);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setAdded(false), 1400);
+  };
+
   return (
     <section className="product-page shell">
       <Link className="back-link" to="/catalog">
         <ArrowLeft size={16} /> В каталог
       </Link>
       <div className="product-view">
-        <div className="product-view__photo">
-          <img src={product.image} alt={product.name} />
-          <span>{product.badge || "jumshak rooms"}</span>
-        </div>
-        <article className="product-view__info">
+        <Reveal className="product-view__media">
+          <div className="product-view__photo">
+            <SmartImage
+              src={currentSrc}
+              alt={product.name}
+              loading="eager"
+              fallbackTitle={product.name}
+            />
+            <span>{product.badge || "jumshak rooms"}</span>
+          </div>
+          {gallery.length > 1 && (
+            <div className="product-thumbs" aria-label="Фотографии товара">
+              {gallery.map((src, index) => (
+                <button
+                  type="button"
+                  key={src}
+                  className={
+                    index === activeImage
+                      ? "product-thumb is-active"
+                      : "product-thumb"
+                  }
+                  onClick={() => setActiveImage(index)}
+                  aria-label={`Фото ${index + 1}`}
+                >
+                  <SmartImage
+                    src={src}
+                    alt={`${product.name} — фото ${index + 1}`}
+                    fallbackTitle={`${index + 1}`}
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+        </Reveal>
+
+        <Reveal className="product-view__info" delay={90}>
           <p className="eyebrow">
             {product.category} · {product.color}
           </p>
@@ -36,12 +121,19 @@ export default function ProductPage({ products, onAdd }) {
               <del>{product.oldPrice.toLocaleString("ru-RU")} сом</del>
             )}
           </div>
-          <p>{product.description}</p>
+          {product.description && <p>{product.description}</p>}
+          {product.composition && (
+            <p className="product-composition">
+              Состав: <span>{product.composition}</span>
+            </p>
+          )}
+
           <div className="size-row">
-            <span>Выберите размер</span>
+            <span>Размер</span>
             <div>
-              {["S", "M", "L"].map((item) => (
+              {availableSizes.map((item) => (
                 <button
+                  type="button"
                   key={item}
                   className={
                     size === item
@@ -55,12 +147,87 @@ export default function ProductPage({ products, onAdd }) {
               ))}
             </div>
           </div>
-          <button
-            className="button button--dark product-buy"
-            onClick={() => onAdd(product, size)}
-          >
-            В корзину <ShoppingBag size={17} />
-          </button>
+
+          <div className="size-meta">
+            <button
+              type="button"
+              className="size-guide-toggle"
+              onClick={() => setShowGuide((value) => !value)}
+            >
+              <Ruler size={14} />
+              <span>
+                {showGuide
+                  ? "Скрыть ориентир"
+                  : sizeHints[size] || `Размер: ${size}`}
+              </span>
+            </button>
+            <a
+              className="size-wa-link"
+              href={
+                waHref ||
+                product.instagramUrl ||
+                brandInfo?.instagramUrl ||
+                "https://www.instagram.com/jumshak.rooms/"
+              }
+              target="_blank"
+              rel="noreferrer"
+            >
+              {waHref ? "Замеры в WhatsApp" : "Уточнить в Директе"}{" "}
+              <ArrowUpRight size={13} />
+            </a>
+          </div>
+
+          {showGuide && (
+            <div className="size-guide-box">
+              {availableSizes.map((key) => (
+                <div
+                  key={key}
+                  className={key === size ? "is-selected" : undefined}
+                >
+                  {sizeHints[key] || key}
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="product-actions-row">
+            <button
+              type="button"
+              className="button button--dark product-buy"
+              onClick={handleAdd}
+            >
+              {added ? (
+                <>
+                  Добавлено <Check size={17} />
+                </>
+              ) : (
+                <>
+                  В корзину <ShoppingBag size={17} />
+                </>
+              )}
+            </button>
+            {onToggleFavorite && (
+              <button
+                type="button"
+                className={
+                  isFavorite
+                    ? "product-fav-btn product-fav-btn--active"
+                    : "product-fav-btn"
+                }
+                onClick={() => onToggleFavorite(product.id)}
+                aria-label={
+                  isFavorite ? "Убрать из избранного" : "Добавить в избранное"
+                }
+                aria-pressed={isFavorite}
+              >
+                <Heart
+                  size={19}
+                  fill={isFavorite ? "currentColor" : "none"}
+                />
+              </button>
+            )}
+          </div>
+
           <div className="product-care">
             <span>
               <Check size={16} /> бережно упакуем
@@ -68,9 +235,76 @@ export default function ProductPage({ products, onAdd }) {
             <span>
               <Check size={16} /> подскажем с размером
             </span>
+            {product.instagramUrl && (
+              <a
+                href={product.instagramUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="product-ig-post"
+              >
+                <Camera size={14} /> пост в Instagram
+              </a>
+            )}
           </div>
-        </article>
+        </Reveal>
       </div>
+
+      {related.length > 0 && (
+        <div className="related-section">
+          <div className="related-head">
+            <p className="eyebrow">смотрите также</p>
+            <h2>
+              Ещё из <i>коллекции</i>
+            </h2>
+          </div>
+          <div className="product-grid">
+            {related.map((item, index) => (
+              <ProductCard
+                key={item.id}
+                product={item}
+                index={index}
+                onAdd={onAdd}
+                isFavorite={favorites.includes(item.id)}
+                onToggleFavorite={onToggleFavorite}
+              />
+            ))}
+          </div>
+        </div>
+      )}
     </section>
+  );
+}
+
+export default function ProductPage({
+  products,
+  brandInfo,
+  onAdd,
+  favorites = [],
+  onToggleFavorite,
+}) {
+  const { productId } = useParams();
+  const product = products.find((item) => item.id === productId);
+
+  if (!product) {
+    return (
+      <section className="empty-page shell">
+        <h1>Эта вещь уже нашла свой дом.</h1>
+        <Link className="text-link" to="/catalog">
+          Вернуться в каталог
+        </Link>
+      </section>
+    );
+  }
+
+  return (
+    <ProductView
+      key={product.id}
+      product={product}
+      products={products}
+      brandInfo={brandInfo}
+      onAdd={onAdd}
+      favorites={favorites}
+      onToggleFavorite={onToggleFavorite}
+    />
   );
 }
