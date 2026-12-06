@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   ArrowUpDown,
   ArrowUpRight,
   Check,
@@ -242,11 +243,7 @@ export default function Shop({
               className="sort-button"
               onClick={() => setNewestFirst((value) => !value)}
             >
-              {standalone ? (
-                <ArrowUpDown size={16} />
-              ) : (
-                <SlidersHorizontal size={16} />
-              )}
+              <ArrowUpDown size={16} />
               <span>{newestFirst ? "сначала новые" : "сначала ранние"}</span>
             </button>
           </div>
@@ -406,7 +403,7 @@ export default function Shop({
 
         {compact && (
           <Link className="all-products" to="/catalog">
-            все вещи ({products.length}) <ArrowUpRight size={18} />
+            все вещи ({products.length}) <ArrowRight size={18} />
           </Link>
         )}
       </div>
@@ -449,7 +446,7 @@ export function BrandStory() {
             </span>
           </div>
           <Link className="text-link story-more" to="/about">
-            подробнее о бренде <span>↗</span>
+            подробнее о бренде <span aria-hidden="true"><ArrowRight size={14} className="text-link__arrow-right" /></span>
           </Link>
         </Reveal>
       </div>
@@ -511,7 +508,7 @@ export function Delivery({ brandInfo }) {
           </Reveal>
         </div>
         <Link className="all-products" to="/delivery">
-          условия и частые вопросы <ArrowUpRight size={18} />
+          условия и частые вопросы <ArrowRight size={18} />
         </Link>
       </div>
     </section>

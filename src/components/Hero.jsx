@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { SmartImage } from "./Motion";
 
@@ -38,10 +38,10 @@ export default function Hero({ products }) {
           </p>
           <div className="hero-buttons hero-enter" style={{ "--d": "250ms" }}>
             <Link className="button button--dark" to="/catalog">
-              Смотреть каталог <ArrowUpRight size={16} />
+              Смотреть каталог <ArrowRight size={16} />
             </Link>
             <Link className="text-link" to="/about">
-              о jumshak <span>↗</span>
+              о jumshak <span aria-hidden="true"><ArrowRight size={14} className="text-link__arrow-right" /></span>
             </Link>
           </div>
           <div className="hero-notes hero-enter" style={{ "--d": "330ms" }}>

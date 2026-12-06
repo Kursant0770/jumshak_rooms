@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  ArrowRight,
   Check,
   Edit3,
   LogOut,
@@ -248,7 +249,7 @@ export default function Admin({
           >
             Контакты
           </a>
-          <Link to="/">Открыть витрину ↗</Link>
+          <Link to="/">Открыть витрину <ArrowRight size={14} aria-hidden="true" /></Link>
         </nav>
         <div className="admin-sidebar__foot">
           <small>

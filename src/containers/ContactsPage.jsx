@@ -110,7 +110,7 @@ export default function ContactsPage({ brandInfo, onShowToast }) {
                   rel="noreferrer"
                 >
                   {waHref ? "Написать в WhatsApp" : "Перейти в Threads"}{" "}
-                  <span>↗</span>
+                  <span aria-hidden="true"><ArrowUpRight size={14} className="text-link__arrow-up-right" /></span>
                 </a>
               </div>
             </Reveal>
@@ -181,7 +181,7 @@ export default function ContactsPage({ brandInfo, onShowToast }) {
                   target="_blank"
                   rel="noreferrer"
                 >
-                  {waHref ? "Открыть WhatsApp" : "Открыть Директ"} <span>↗</span>
+                  {waHref ? "Открыть WhatsApp" : "Открыть Директ"} <span aria-hidden="true"><ArrowUpRight size={14} className="text-link__arrow-up-right" /></span>
                 </a>
               </div>
             </form>

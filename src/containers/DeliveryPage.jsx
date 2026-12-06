@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   ArrowUpRight,
   ChevronDown,
   MapPin,
@@ -138,7 +139,7 @@ export default function DeliveryPage({ brandInfo }) {
 
         <div className="subpage-actions subpage-actions--center">
           <Link className="button button--dark" to="/catalog">
-            Выбрать вещи в каталоге <ArrowUpRight size={17} />
+            Выбрать вещи в каталоге <ArrowRight size={17} />
           </Link>
         </div>
       </div>

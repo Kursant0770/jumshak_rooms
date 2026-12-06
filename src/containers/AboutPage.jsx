@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, Heart, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Heart, Sparkles } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Reveal, SmartImage } from "../components/Motion";
 
@@ -73,10 +73,10 @@ export default function AboutPage({ brandInfo }) {
             </div>
             <div className="subpage-actions">
               <Link className="button button--dark" to="/catalog">
-                Перейти в каталог <ArrowUpRight size={17} />
+                Перейти в каталог <ArrowRight size={17} />
               </Link>
               <Link className="text-link" to="/contacts">
-                связаться с нами <span>↗</span>
+                связаться с нами <span aria-hidden="true"><ArrowRight size={14} className="text-link__arrow-right" /></span>
               </Link>
             </div>
           </Reveal>

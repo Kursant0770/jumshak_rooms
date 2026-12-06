@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Check, X } from "lucide-react";
+import { ArrowRight, Check, X } from "lucide-react";
 
 /**
  * Плавно проявляет блок при попадании в область видимости.
@@ -131,7 +131,7 @@ export function ToastBanner({ toast, onDismiss }) {
         <span className="toast-text">{toast.message}</span>
         {toast.actionLabel && toast.actionTo && (
           <Link className="toast-action" to={toast.actionTo} onClick={onDismiss}>
-            {toast.actionLabel} →
+            {toast.actionLabel} <ArrowRight size={13} aria-hidden="true" />
           </Link>
         )}
         <button

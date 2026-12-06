@@ -1,4 +1,4 @@
-import { ArrowUp } from "lucide-react";
+import { ArrowRight, ArrowUp, ArrowUpRight, Camera } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, Outlet } from "react-router-dom";
 import Header from "../components/Header";
@@ -26,11 +26,13 @@ function Footer({ brandInfo }) {
             target="_blank"
             rel="noreferrer"
           >
-            ◎ {brandInfo?.instagramHandle || "@jumshak.rooms"} <span>↗</span>
+            <Camera size={15} aria-hidden="true" />
+            {brandInfo?.instagramHandle || "@jumshak.rooms"}
+            <ArrowUpRight size={14} aria-hidden="true" />
           </a>
           {waHref && (
             <a href={waHref} target="_blank" rel="noreferrer">
-              WhatsApp <span>↗</span>
+              WhatsApp <ArrowUpRight size={14} aria-hidden="true" />
             </a>
           )}
           <a
@@ -40,10 +42,10 @@ function Footer({ brandInfo }) {
             target="_blank"
             rel="noreferrer"
           >
-            Threads <span>↗</span>
+            Threads <ArrowUpRight size={14} aria-hidden="true" />
           </a>
-          <Link to="/contacts">Все контакты →</Link>
-          <Link to="/admin">Для команды →</Link>
+          <Link to="/contacts">Все контакты <ArrowRight size={14} aria-hidden="true" /></Link>
+          <Link to="/admin">Для команды <ArrowRight size={14} aria-hidden="true" /></Link>
         </Reveal>
       </div>
       <div className="shell footer-bottom">

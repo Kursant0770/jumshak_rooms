@@ -1,4 +1,4 @@
-import { ArrowUpRight, Heart, Menu, ShoppingBag, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Heart, Menu, ShoppingBag, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import logoImage from "../assets/logo.jpg";
@@ -125,23 +125,23 @@ export default function Header({ cartCount, favoriteCount, brandInfo }) {
         <nav className="mobile-drawer__nav" aria-label="Мобильное меню">
           <NavLink to="/" end onClick={close} style={{ "--i": 0 }}>
             <span>Главная</span>
-            <ArrowUpRight size={16} />
+            <ArrowRight size={16} />
           </NavLink>
           <NavLink to="/catalog" onClick={close} style={{ "--i": 1 }}>
             <span>Каталог</span>
-            <ArrowUpRight size={16} />
+            <ArrowRight size={16} />
           </NavLink>
           <NavLink to="/about" onClick={close} style={{ "--i": 2 }}>
             <span>О нас</span>
-            <ArrowUpRight size={16} />
+            <ArrowRight size={16} />
           </NavLink>
           <NavLink to="/delivery" onClick={close} style={{ "--i": 3 }}>
             <span>Доставка</span>
-            <ArrowUpRight size={16} />
+            <ArrowRight size={16} />
           </NavLink>
           <NavLink to="/contacts" onClick={close} style={{ "--i": 4 }}>
             <span>Контакты</span>
-            <ArrowUpRight size={16} />
+            <ArrowRight size={16} />
           </NavLink>
         </nav>
 

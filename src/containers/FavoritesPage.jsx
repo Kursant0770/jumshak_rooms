@@ -1,4 +1,4 @@
-import { ArrowLeft, Heart, ShoppingBag } from "lucide-react";
+import { ArrowLeft, ArrowRight, Heart, ShoppingBag } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Reveal } from "../components/Motion";
 import ProductCard from "../components/ProductCard";
@@ -76,7 +76,7 @@ export default function FavoritesPage({
           <br />
           Здесь будут вещи, к которым хочется вернуться.
           <br />
-          <Link to="/catalog">Перейти в каталог →</Link>
+          <Link to="/catalog">Перейти в каталог <ArrowRight size={14} aria-hidden="true" /></Link>
         </Reveal>
       )}
     </section>

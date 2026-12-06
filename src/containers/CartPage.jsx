@@ -1,5 +1,6 @@
 import {
   ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   Check,
   Copy,
@@ -142,7 +143,7 @@ export default function CartPage({
         <Reveal className="empty-cart">
           Пока здесь тихо.
           <br />
-          <Link to="/catalog">Найти свою вещь →</Link>
+          <Link to="/catalog">Найти свою вещь <ArrowRight size={14} aria-hidden="true" /></Link>
         </Reveal>
       ) : (
         <div className="checkout-grid">
