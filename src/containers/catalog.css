@@ -314,18 +314,6 @@
   filter: none;
 }
 
-.catalog-page .product-badge {
-  border-radius: 0;
-  padding: 6px 10px;
-  font: 600 11px Manrope, Arial, sans-serif;
-  letter-spacing: 0.1em;
-}
-
-.catalog-page .heart-button,
-.catalog-page .quick-add {
-  border-radius: 0;
-}
-
 .catalog-page .product-info {
   padding: 16px 0 0;
 }

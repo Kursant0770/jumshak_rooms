@@ -394,18 +394,6 @@
   filter: none;
 }
 
-.product-page .related-grid .product-badge {
-  border-radius: 0;
-  padding: 6px 10px;
-  font: 600 11px Manrope, Arial, sans-serif;
-  letter-spacing: 0.1em;
-}
-
-.product-page .related-grid .heart-button,
-.product-page .related-grid .quick-add {
-  border-radius: 0;
-}
-
 .product-page .related-grid .product-info {
   padding: 16px 0 0;
 }

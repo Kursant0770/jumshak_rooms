@@ -233,18 +233,6 @@
   filter: none;
 }
 
-.home .product-badge {
-  border-radius: 0;
-  padding: 6px 10px;
-  font: 600 11px Manrope, Arial, sans-serif;
-  letter-spacing: 0.1em;
-}
-
-.home .heart-button,
-.home .quick-add {
-  border-radius: 0;
-}
-
 .home .product-info {
   padding: 16px 0 0;
 }

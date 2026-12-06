@@ -11,6 +11,18 @@ import {
 } from "../lib/product";
 import { SmartImage } from "./Motion";
 import VariantSelector from "./VariantSelector";
+import "./product-card.css";
+
+// «2 цвета», «5 цветов» — по числу реальных цветов товара.
+function colorsLabel(count) {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return `${count} цвет`;
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+    return `${count} цвета`;
+  }
+  return `${count} цветов`;
+}
 
 export default function ProductCard({
   product,
@@ -161,6 +173,11 @@ export default function ProductCard({
             <del>{product.oldPrice.toLocaleString("ru-RU")} сом</del>
           )}
         </div>
+        {product.colors.length > 1 && (
+          <span className="product-card__colors">
+            {colorsLabel(product.colors.length)}
+          </span>
+        )}
       </div>
     </article>
   );
