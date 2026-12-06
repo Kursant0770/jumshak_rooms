@@ -13,8 +13,9 @@ import { buildWhatsAppUrl } from "../hooks/useStore";
 import { Reveal, SmartImage } from "./Motion";
 import ProductCard from "./ProductCard";
 
-const storyPhoto =
-  "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1000&q=85";
+// Своё локальное фото вместо стокового. Когда появятся лайфстайл-фото
+// бренда, заменить здесь.
+const storyPhoto = "/products/tweed-jacket/2-1280.webp";
 
 export default function Shop({
   products,
@@ -177,14 +178,10 @@ export function BrandStory() {
         <Reveal className="story-image">
           <SmartImage
             src={storyPhoto}
-            alt="Образ от Jumshak"
+            alt="Твидовый жакет jumshak.rooms"
             fallbackTitle="jumshak.rooms · Бишкек"
           />
-          <span>
-            с любовью
-            <br />
-            из Бишкека
-          </span>
+          <span>с любовью из Бишкека</span>
         </Reveal>
         <Reveal className="story-copy" delay={120}>
           <p className="eyebrow">немного о нас</p>

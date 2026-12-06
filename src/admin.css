@@ -422,6 +422,11 @@ textarea {
   .menu-button {
     display: inline-grid;
   }
+  /* Без навигации: логотип слева, иконки справа. */
+  .nav-wrap {
+    grid-template-columns: auto 1fr;
+    grid-template-areas: "brand actions";
+  }
 }
 
 @media (max-width: 760px) {
@@ -429,15 +434,18 @@ textarea {
     width: min(100% - 32px, 1180px);
   }
   .site-header {
-    height: 68px;
+    height: 64px;
   }
   .brand {
     font-size: 19px;
     gap: 8px;
   }
   .brand img {
-    width: 42px;
-    height: 42px;
+    width: 34px;
+    height: 34px;
+  }
+  .footer-links {
+    grid-template-columns: 1fr;
   }
   .header-actions {
     gap: 4px;
@@ -458,27 +466,6 @@ textarea {
   }
   .hero-notes {
     margin-top: 34px;
-  }
-  .hero-image-wrap {
-    max-width: 340px;
-    margin: auto;
-  }
-  .floating-note {
-    left: 6px;
-    bottom: 12px;
-    width: 106px;
-    height: 106px;
-    font-size: 13px;
-  }
-  .floating-note b {
-    right: 12px;
-    top: 10px;
-    font-size: 14px;
-  }
-  .butterfly {
-    right: 8px;
-    top: 12%;
-    font-size: 36px;
   }
   .section {
     padding: 68px 0;

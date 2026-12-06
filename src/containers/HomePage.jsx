@@ -1,6 +1,7 @@
 import Hero from "../components/Hero";
 import Promo from "../components/Promo";
 import Shop, { BrandStory, Delivery } from "../components/Shop";
+import "./home.css";
 
 export default function HomePage({
   products,
@@ -12,8 +13,8 @@ export default function HomePage({
   onShowToast,
 }) {
   return (
-    <>
-      <Hero />
+    <div className="home">
+      <Hero products={products} />
       <Shop
         products={products}
         onAdd={onAdd}
@@ -24,6 +25,6 @@ export default function HomePage({
       <Promo promo={promo} onShowToast={onShowToast} />
       <BrandStory />
       <Delivery brandInfo={brandInfo} />
-    </>
+    </div>
   );
 }

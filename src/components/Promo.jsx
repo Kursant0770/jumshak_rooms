@@ -1,4 +1,4 @@
-import { Check, Copy, Sparkles } from "lucide-react";
+import { Check, Copy } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Reveal } from "./Motion";
 
@@ -35,10 +35,7 @@ export default function Promo({ promo, onShowToast }) {
     <section className="promo">
       <Reveal className="shell promo-inner">
         <div>
-          <p className="eyebrow">
-            <Sparkles size={14} />
-            {promo.eyebrow}
-          </p>
+          <p className="eyebrow">{promo.eyebrow}</p>
           <h2>{promo.title}</h2>
           <p>{promo.text}</p>
         </div>
