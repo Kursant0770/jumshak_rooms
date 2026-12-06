@@ -92,6 +92,7 @@ export default function AppRouter() {
                 products={store.products}
                 brandInfo={store.brandInfo}
                 onAdd={store.addToCart}
+                cart={store.cart}
                 favorites={store.favorites}
                 onToggleFavorite={store.toggleFavorite}
               />
