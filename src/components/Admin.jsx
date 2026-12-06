@@ -11,6 +11,15 @@ import {
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Logo } from "./Header";
+import {
+  DEFAULT_COLOR_ID,
+  STOCK_LABELS,
+  cleanList,
+  normalizeProduct,
+  normalizeStock,
+  productStatus,
+  variantKey,
+} from "../lib/product";
 
 const CATEGORIES = [
   "Кофточки",
@@ -22,19 +31,100 @@ const CATEGORIES = [
   "Аксессуары",
 ];
 
-const emptyProduct = {
+// Новый товар без фото: пока ссылки не добавлены, витрина покажет
+// аккуратную заглушку, а не случайную картинку.
+const emptyProduct = normalizeProduct({
   name: "",
   category: "Кофточки",
   price: "",
   oldPrice: "",
-  image:
-    "https://images.unsplash.com/photo-1485968579580-b6d095142e6e?auto=format&fit=crop&w=900&q=85",
-  color: "Молочный",
+  images: [],
+  colors: [{ id: DEFAULT_COLOR_ID, name: "Основной" }],
   sizes: ["Стандарт"],
   composition: "",
   badge: "",
   description: "",
-};
+});
+
+const linesOf = (text) =>
+  String(text || "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+// Товар → состояние формы (списки редактируются как текст).
+function toForm(product) {
+  const normalized = normalizeProduct(product);
+  return {
+    ...normalized,
+    price: normalized.price || "",
+    oldPrice: normalized.oldPrice || "",
+    imagesText: normalized.images.join("\n"),
+    sizesText: normalized.sizes.join(", "),
+    colors: normalized.colors.map((color) => ({
+      ...color,
+      imagesText: color.images.join("\n"),
+    })),
+    stock: Object.fromEntries(
+      normalized.variants.map((variant) => [
+        variantKey(variant.colorId, variant.size),
+        variant.stock === null ? "" : String(variant.stock),
+      ]),
+    ),
+    specsText: normalized.specs
+      .map((spec) => `${spec.label}: ${spec.value}`)
+      .join("\n"),
+  };
+}
+
+// Состояние формы → товар.
+function fromForm(form) {
+  const {
+    imagesText,
+    sizesText,
+    stock,
+    specsText,
+    colors: formColors,
+    ...rest
+  } = form;
+  const sizes = cleanList(sizesText);
+  const colors = formColors.map((color) => ({
+    id: color.id,
+    name: color.name,
+    hex: color.hex,
+    images: linesOf(color.imagesText),
+  }));
+  const finalSizes = sizes.length ? sizes : ["Стандарт"];
+  return {
+    ...rest,
+    price: Number(form.price),
+    oldPrice: form.oldPrice ? Number(form.oldPrice) : undefined,
+    images: linesOf(imagesText),
+    image: linesOf(imagesText)[0] || "",
+    sizes: finalSizes,
+    colors,
+    variants: colors.flatMap((color) =>
+      finalSizes.map((size) => ({
+        colorId: color.id,
+        size,
+        stock: normalizeStock(stock[variantKey(color.id, size)]),
+      })),
+    ),
+    specs: linesOf(specsText).map((line) => {
+      const index = line.indexOf(":");
+      return index > 0
+        ? { label: line.slice(0, index).trim(), value: line.slice(index + 1).trim() }
+        : { label: line, value: "" };
+    }),
+  };
+}
+
+function stockSummary(product, threshold) {
+  const tracked = product.variants.filter((variant) => variant.stock !== null);
+  if (!tracked.length) return "остаток не ведётся";
+  const total = tracked.reduce((sum, variant) => sum + variant.stock, 0);
+  return `${STOCK_LABELS[productStatus(product, threshold)]} · ${total} шт.`;
+}
 
 export default function Admin({
   products,
@@ -42,6 +132,8 @@ export default function Admin({
   brandInfo,
   setPromo,
   setBrandInfo,
+  settings,
+  setSettings,
   saveProduct,
   removeProduct,
 }) {
@@ -49,7 +141,7 @@ export default function Admin({
   const [notice, setNotice] = useState("");
   const [confirmId, setConfirmId] = useState(null);
   const [activeTab, setActiveTab] = useState("products");
-  const draft = editing || emptyProduct;
+  const draft = editing || toForm(emptyProduct);
 
   useEffect(() => {
     if (!editing) return undefined;
@@ -67,18 +159,7 @@ export default function Admin({
 
   const persistProduct = (event) => {
     event.preventDefault();
-    const parsedSizes = Array.isArray(draft.sizes)
-      ? draft.sizes
-      : String(draft.sizes || "Стандарт")
-          .split(",")
-          .map((item) => item.trim())
-          .filter(Boolean);
-    saveProduct({
-      ...draft,
-      sizes: parsedSizes.length ? parsedSizes : ["Стандарт"],
-      price: Number(draft.price),
-      oldPrice: draft.oldPrice ? Number(draft.oldPrice) : undefined,
-    });
+    saveProduct(fromForm(draft));
     setEditing(null);
     showNotice("Товар сохранён");
   };
@@ -97,6 +178,36 @@ export default function Admin({
   };
 
   const updateDraft = (key, value) => setEditing({ ...draft, [key]: value });
+  const draftSizes = cleanList(draft.sizesText).length
+    ? cleanList(draft.sizesText)
+    : ["Стандарт"];
+  const updateColor = (colorId, key, value) =>
+    updateDraft(
+      "colors",
+      draft.colors.map((color) =>
+        color.id === colorId ? { ...color, [key]: value } : color,
+      ),
+    );
+  const addColor = () =>
+    updateDraft("colors", [
+      ...draft.colors,
+      {
+        id: `c-${Date.now().toString(36)}`,
+        name: "",
+        hex: "",
+        imagesText: "",
+      },
+    ]);
+  const removeColor = (colorId) =>
+    updateDraft(
+      "colors",
+      draft.colors.filter((color) => color.id !== colorId),
+    );
+  const updateStock = (colorId, size, value) =>
+    updateDraft("stock", {
+      ...draft.stock,
+      [variantKey(colorId, size)]: value,
+    });
 
   const logout = () => {
     sessionStorage.removeItem("jumshak-admin-authorized");
@@ -122,6 +233,13 @@ export default function Admin({
             onClick={() => setActiveTab("promo")}
           >
             Акция недели
+          </a>
+          <a
+            className={activeTab === "stock" ? "active" : ""}
+            href="#stock-settings"
+            onClick={() => setActiveTab("stock")}
+          >
+            Наличие
           </a>
           <a
             className={activeTab === "contacts" ? "active" : ""}
@@ -171,7 +289,7 @@ export default function Admin({
             <button
               type="button"
               className="button button--dark"
-              onClick={() => setEditing(emptyProduct)}
+              onClick={() => setEditing(toForm(emptyProduct))}
             >
               <Plus size={17} /> Добавить вещь
             </button>
@@ -179,11 +297,18 @@ export default function Admin({
           <div className="admin-table">
             {products.map((product) => (
               <div className="admin-product" key={product.id}>
-                <img src={product.image} alt={product.name} />
+                {product.image ? (
+                  <img src={product.image} alt={product.name} />
+                ) : (
+                  <span className="admin-product__noimg">нет фото</span>
+                )}
                 <div className="admin-product__meta">
                   <b>{product.name}</b>
                   <span>
                     {product.category} · {product.color}
+                  </span>
+                  <span className="admin-product__stock">
+                    {stockSummary(product, settings.lowStockThreshold)}
                   </span>
                 </div>
                 <strong>{product.price.toLocaleString("ru-RU")} сом</strong>
@@ -191,7 +316,7 @@ export default function Admin({
                 <div className="admin-actions">
                   <button
                     type="button"
-                    onClick={() => setEditing(product)}
+                    onClick={() => setEditing(toForm(product))}
                     aria-label={`Изменить ${product.name}`}
                   >
                     <Edit3 size={17} />
@@ -280,6 +405,31 @@ export default function Admin({
                 <span>Показывать на сайте</span>
               </label>
             </div>
+          </div>
+        </section>
+
+        <section className="admin-section promo-editor" id="stock-settings">
+          <div>
+            <p className="eyebrow">остатки</p>
+            <h2>Наличие</h2>
+            <p>
+              Если остаток варианта (цвет + размер) не больше этого числа,
+              на сайте показывается «Заканчивается».
+            </p>
+          </div>
+          <div className="promo-form">
+            <label>
+              <span>Порог «Заканчивается», шт.</span>
+              <input
+                type="number"
+                min="0"
+                inputMode="numeric"
+                value={settings.lowStockThreshold}
+                onChange={(event) =>
+                  setSettings({ lowStockThreshold: event.target.value })
+                }
+              />
+            </label>
           </div>
         </section>
 
@@ -398,22 +548,13 @@ export default function Admin({
                 />
               </label>
               <label>
-                <span>Цвет</span>
-                <input
-                  value={draft.color}
-                  onChange={(event) => updateDraft("color", event.target.value)}
-                />
-              </label>
-              <label>
                 <span>Размеры (через запятую)</span>
                 <input
                   placeholder="S, M, L или Стандарт"
-                  value={
-                    Array.isArray(draft.sizes)
-                      ? draft.sizes.join(", ")
-                      : draft.sizes || ""
+                  value={draft.sizesText}
+                  onChange={(event) =>
+                    updateDraft("sizesText", event.target.value)
                   }
-                  onChange={(event) => updateDraft("sizes", event.target.value)}
                 />
               </label>
               <label>
@@ -435,10 +576,118 @@ export default function Admin({
                 />
               </label>
               <label className="wide">
-                <span>Ссылка на фото</span>
-                <input
-                  value={draft.image}
-                  onChange={(event) => updateDraft("image", event.target.value)}
+                <span>Фото товара — по одной ссылке в строке, первое — обложка</span>
+                <textarea
+                  placeholder="/products/my-item/1-1280.webp"
+                  value={draft.imagesText}
+                  onChange={(event) =>
+                    updateDraft("imagesText", event.target.value)
+                  }
+                />
+              </label>
+
+              <fieldset className="wide variant-editor">
+                <legend>Цвета</legend>
+                {draft.colors.map((color, index) => (
+                  <div className="color-editor" key={color.id}>
+                    <label>
+                      <span>Название цвета</span>
+                      <input
+                        required
+                        placeholder="Молочный"
+                        value={color.name}
+                        onChange={(event) =>
+                          updateColor(color.id, "name", event.target.value)
+                        }
+                      />
+                    </label>
+                    <label className="color-editor__hex">
+                      <span>Оттенок</span>
+                      <input
+                        type="color"
+                        value={color.hex || "#d9cfc2"}
+                        onChange={(event) =>
+                          updateColor(color.id, "hex", event.target.value)
+                        }
+                      />
+                    </label>
+                    <label className="color-editor__images">
+                      <span>Свои фото цвета (необязательно, по строке)</span>
+                      <textarea
+                        value={color.imagesText}
+                        onChange={(event) =>
+                          updateColor(color.id, "imagesText", event.target.value)
+                        }
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="color-editor__remove"
+                      onClick={() => removeColor(color.id)}
+                      disabled={draft.colors.length === 1}
+                      aria-label={`Удалить цвет ${color.name || index + 1}`}
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                ))}
+                <button type="button" className="add-color" onClick={addColor}>
+                  <Plus size={16} /> Добавить цвет
+                </button>
+              </fieldset>
+
+              <fieldset className="wide variant-editor">
+                <legend>Остатки по цвету и размеру, шт.</legend>
+                <p className="variant-hint">
+                  Пусто — остаток не ведётся (вещь считается в наличии). 0 —
+                  нет в наличии, такой вариант нельзя добавить в корзину.
+                </p>
+                <div className="stock-matrix-wrap">
+                  <table className="stock-matrix">
+                    <thead>
+                      <tr>
+                        <th scope="col">Цвет</th>
+                        {draftSizes.map((size) => (
+                          <th scope="col" key={size}>
+                            {size}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {draft.colors.map((color, index) => (
+                        <tr key={color.id}>
+                          <th scope="row">{color.name || `Цвет ${index + 1}`}</th>
+                          {draftSizes.map((size) => (
+                            <td key={size}>
+                              <input
+                                type="number"
+                                min="0"
+                                inputMode="numeric"
+                                placeholder="—"
+                                aria-label={`Остаток: ${color.name || `цвет ${index + 1}`}, ${size}`}
+                                value={draft.stock[variantKey(color.id, size)] ?? ""}
+                                onChange={(event) =>
+                                  updateStock(color.id, size, event.target.value)
+                                }
+                              />
+                            </td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </fieldset>
+
+              <label className="wide">
+                <span>Характеристики — «Название: значение», по строке</span>
+                <textarea
+                  placeholder={"Длина: 62 см\nПосадка: свободная"}
+                  value={draft.specsText}
+                  onChange={(event) =>
+                    updateDraft("specsText", event.target.value)
+                  }
                 />
               </label>
               <label className="wide">

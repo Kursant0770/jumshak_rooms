@@ -8,13 +8,13 @@ import {
   Tag,
   Trash2,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Reveal, SmartImage } from "../components/Motion";
 import { buildWhatsAppUrl } from "../hooks/useStore";
 
 export default function CartPage({
-  cart,
+  lines,
   total,
   promo,
   brandInfo,
@@ -28,19 +28,35 @@ export default function CartPage({
   const [promoError, setPromoError] = useState("");
   const [customerNote, setCustomerNote] = useState("");
   const [copiedOrder, setCopiedOrder] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const clearTimerRef = useRef(null);
 
-  const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+  useEffect(
+    () => () => {
+      if (clearTimerRef.current) clearTimeout(clearTimerRef.current);
+    },
+    [],
+  );
+
+  // В заказ идут только доступные варианты и не больше остатка.
+  const orderLines = lines.filter((line) => line.effectiveQuantity > 0);
+  const count = orderLines.reduce(
+    (sum, line) => sum + line.effectiveQuantity,
+    0,
+  );
+  const hasProblems = lines.some((line) => line.status !== "ok");
 
   const discount = useMemo(() => {
     if (!appliedCode || !promo?.active) return 0;
     if (appliedCode.toUpperCase() !== promo.code.toUpperCase()) return 0;
     if (count < 2) return 0;
-    const expandedPrices = cart.flatMap((item) =>
-      Array.from({ length: item.quantity }, () => item.price),
+    const expandedPrices = orderLines.flatMap((line) =>
+      Array.from({ length: line.effectiveQuantity }, () => line.price),
     );
     const minPrice = Math.min(...expandedPrices);
     return Math.round(minPrice * 0.1);
-  }, [appliedCode, cart, count, promo]);
+  }, [appliedCode, orderLines, count, promo]);
 
   const finalTotal = Math.max(0, total - discount);
 
@@ -61,9 +77,9 @@ export default function CartPage({
     const lines = [
       "Здравствуйте, jumshak.rooms! Хочу оформить заказ:",
       "",
-      ...cart.map(
-        (item, index) =>
-          `${index + 1}. ${item.name} (размер ${item.size}) × ${item.quantity} — ${(item.price * item.quantity).toLocaleString("ru-RU")} сом`,
+      ...orderLines.map(
+        (line, index) =>
+          `${index + 1}. ${line.name} (${line.showColor ? `цвет ${line.colorName}, ` : ""}размер ${line.size}) × ${line.effectiveQuantity} — ${(line.price * line.effectiveQuantity).toLocaleString("ru-RU")} сом`,
       ),
       "",
       `Сумма: ${total.toLocaleString("ru-RU")} сом`,
@@ -78,19 +94,37 @@ export default function CartPage({
       lines.push("", `Комментарий: ${customerNote.trim()}`);
     }
     return lines.join("\n");
-  }, [appliedCode, cart, customerNote, discount, finalTotal, total]);
+  }, [appliedCode, orderLines, customerNote, discount, finalTotal, total]);
 
   const whatsappHref = buildWhatsAppUrl(brandInfo?.whatsappNumber, orderText);
 
   const copyOrder = async () => {
     try {
-      await navigator.clipboard?.writeText(orderText);
+      if (!navigator.clipboard) throw new Error("clipboard unavailable");
+      await navigator.clipboard.writeText(orderText);
     } catch {
-      // Игнорируем ограничения буфера обмена.
+      // Буфер обмена недоступен (HTTP, старый браузер) — честно говорим об
+      // этом и показываем текст для ручного копирования.
+      setCopyFailed(true);
+      onShowToast?.("Не удалось скопировать — скопируйте текст заказа вручную");
+      return;
     }
+    setCopyFailed(false);
     setCopiedOrder(true);
     onShowToast?.("Текст заказа скопирован — отправьте его в Директ");
     setTimeout(() => setCopiedOrder(false), 2200);
+  };
+
+  const handleClear = () => {
+    if (!confirmClear) {
+      setConfirmClear(true);
+      if (clearTimerRef.current) clearTimeout(clearTimerRef.current);
+      clearTimerRef.current = setTimeout(() => setConfirmClear(false), 3000);
+      return;
+    }
+    if (clearTimerRef.current) clearTimeout(clearTimerRef.current);
+    setConfirmClear(false);
+    onClear();
   };
 
   return (
@@ -104,7 +138,7 @@ export default function CartPage({
           Корзина <i>♡</i>
         </h1>
       </div>
-      {cart.length === 0 ? (
+      {lines.length === 0 ? (
         <Reveal className="empty-cart">
           Пока здесь тихо.
           <br />
@@ -113,60 +147,92 @@ export default function CartPage({
       ) : (
         <div className="checkout-grid">
           <div className="checkout-items">
-            {cart.map((item, index) => (
+            {lines.map((line, index) => (
               <Reveal
                 as="article"
-                key={`${item.id}-${item.size}`}
+                key={line.key}
                 delay={index * 55}
+                className={
+                  line.status === "unavailable" ? "is-unavailable" : undefined
+                }
               >
                 <Link
-                  to={`/catalog/${item.id}`}
+                  to={`/catalog/${line.productId}`}
                   className="checkout-thumb-link"
                 >
                   <SmartImage
-                    src={item.image}
-                    alt={item.name}
+                    src={line.image}
+                    alt={line.name}
                     sizes="160px"
-                    fallbackTitle={item.name}
+                    fallbackTitle={line.name}
                   />
                 </Link>
                 <div className="checkout-item-body">
                   <p>
-                    {item.category} · размер {item.size}
+                    {line.category}
+                    {line.showColor && line.colorName
+                      ? ` · ${line.colorName}`
+                      : ""}{" "}
+                    · размер {line.size}
                   </p>
                   <h2>
-                    <Link to={`/catalog/${item.id}`}>{item.name}</Link>
+                    <Link to={`/catalog/${line.productId}`}>{line.name}</Link>
                   </h2>
-                  <b>
-                    {(item.price * item.quantity).toLocaleString("ru-RU")} сом
-                  </b>
+                  {line.status === "unavailable" ? (
+                    <b>
+                      <del>{line.price.toLocaleString("ru-RU")} сом</del>
+                    </b>
+                  ) : (
+                    <b>
+                      {(line.price * line.effectiveQuantity).toLocaleString(
+                        "ru-RU",
+                      )}{" "}
+                      сом
+                    </b>
+                  )}
+                  {line.status === "unavailable" && (
+                    <small className="line-warning">
+                      Этого варианта больше нет в наличии — он не попадёт в
+                      заказ
+                    </small>
+                  )}
+                  {line.status === "limited" && (
+                    <small className="line-warning">
+                      В наличии только {line.maxQuantity} шт. — в заказ попадёт{" "}
+                      {line.maxQuantity}
+                    </small>
+                  )}
                   <div className="quantity-control">
                     <button
                       type="button"
-                      aria-label="Уменьшить"
+                      aria-label={`Уменьшить количество: ${line.name}`}
                       onClick={() =>
-                        onUpdateQuantity(item.id, item.size, item.quantity - 1)
+                        onUpdateQuantity(line.key, line.quantity - 1)
                       }
                     >
-                      <Minus size={13} />
+                      <Minus size={14} />
                     </button>
-                    <span>{item.quantity}</span>
+                    <span aria-label="Количество">{line.quantity}</span>
                     <button
                       type="button"
-                      aria-label="Увеличить"
+                      aria-label={`Увеличить количество: ${line.name}`}
+                      disabled={
+                        line.maxQuantity !== null &&
+                        line.quantity >= line.maxQuantity
+                      }
                       onClick={() =>
-                        onUpdateQuantity(item.id, item.size, item.quantity + 1)
+                        onUpdateQuantity(line.key, line.quantity + 1)
                       }
                     >
-                      <Plus size={13} />
+                      <Plus size={14} />
                     </button>
                     <button
                       type="button"
                       className="remove-item"
-                      aria-label="Удалить"
-                      onClick={() => onRemove(item.id, item.size)}
+                      aria-label={`Удалить из корзины: ${line.name}`}
+                      onClick={() => onRemove(line.key)}
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={15} />
                     </button>
                   </div>
                 </div>
@@ -199,7 +265,7 @@ export default function CartPage({
                   <Tag size={14} />
                   <input
                     type="text"
-                    placeholder={`Промокод (${promo.code})`}
+                    placeholder="Промокод"
                     value={promoInput}
                     onChange={(event) => {
                       setPromoInput(event.target.value);
@@ -237,10 +303,18 @@ export default function CartPage({
               />
             </label>
 
+            {hasProblems && (
+              <small className="promo-msg promo-msg--err">
+                Часть вещей недоступна или ограничена остатком — проверьте
+                список.
+              </small>
+            )}
+
             <button
               type="button"
               className="button button--dark"
               onClick={copyOrder}
+              disabled={orderLines.length === 0}
             >
               {copiedOrder ? (
                 <>
@@ -252,6 +326,16 @@ export default function CartPage({
                 </>
               )}
             </button>
+
+            {copyFailed && (
+              <textarea
+                className="order-text-fallback"
+                readOnly
+                value={orderText}
+                aria-label="Текст заказа"
+                onFocus={(event) => event.target.select()}
+              />
+            )}
 
             <a
               className="button summary-secondary-btn"
@@ -269,8 +353,13 @@ export default function CartPage({
               <ArrowUpRight size={16} />
             </a>
 
-            <button type="button" className="clear-cart" onClick={onClear}>
-              <Trash2 size={14} /> Очистить корзину
+            <button
+              type="button"
+              className={confirmClear ? "clear-cart is-confirming" : "clear-cart"}
+              onClick={handleClear}
+            >
+              <Trash2 size={14} />{" "}
+              {confirmClear ? "Нажмите ещё раз, чтобы очистить" : "Очистить корзину"}
             </button>
           </aside>
         </div>

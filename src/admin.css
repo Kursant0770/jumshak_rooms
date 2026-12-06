@@ -62,7 +62,7 @@
 
 .admin-sidebar small {
   font: 10px/1.7 "DM Mono", monospace;
-  color: #92877f;
+  color: #5f574e;
 }
 
 .admin-logout {
@@ -98,7 +98,7 @@
 
 .admin-content > header p {
   font-size: 13px;
-  color: #80786e;
+  color: #5f574e;
   margin: 7px 0;
 }
 
@@ -130,7 +130,7 @@
 
 .admin-title h2 span {
   font: 11px "DM Mono", monospace;
-  color: #80786e;
+  color: #5f574e;
   vertical-align: middle;
   margin-left: 6px;
 }
@@ -173,7 +173,7 @@
 
 .admin-product span {
   font-size: 11px;
-  color: #80786e;
+  color: #5f574e;
 }
 
 .admin-product strong {
@@ -230,7 +230,7 @@
 .promo-editor > div > p:last-child {
   font-size: 12.5px;
   line-height: 1.7;
-  color: #80786e;
+  color: #5f574e;
   max-width: 280px;
 }
 
@@ -248,7 +248,7 @@
 .promo-form label > span,
 .product-form label > span {
   font-size: 10.5px;
-  color: #80786e;
+  color: #5f574e;
 }
 
 input,
@@ -277,7 +277,7 @@ textarea {
   display: flex !important;
   align-items: center;
   gap: 9px;
-  color: #80786e;
+  color: #5f574e;
   font-size: 11.5px;
 }
 
@@ -382,7 +382,7 @@ textarea {
 .admin-gate-card > p:not(.eyebrow) {
   font-size: 12.5px;
   line-height: 1.7;
-  color: #80786e;
+  color: #5f574e;
   margin: 0;
 }
 
@@ -394,7 +394,7 @@ textarea {
 
 .admin-gate-card label span {
   font-size: 10.5px;
-  color: #80786e;
+  color: #5f574e;
 }
 
 .admin-gate-card button {
@@ -403,7 +403,7 @@ textarea {
 
 .admin-gate-card > a {
   font-size: 11px;
-  color: #80786e;
+  color: #5f574e;
   text-align: center;
   text-decoration: underline;
 }
@@ -632,5 +632,163 @@ textarea {
   }
   .form-grid .wide {
     grid-column: auto;
+  }
+}
+
+/* ---------- Админка: варианты товара ---------- */
+
+.admin-product__noimg {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  aspect-ratio: 4 / 5;
+  background: #efe8de;
+  color: #5f574e;
+  font-size: 11px;
+  text-align: center;
+}
+
+.admin-product__stock {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #5f574e;
+}
+
+.variant-editor {
+  border: 1px solid rgba(63, 50, 39, 0.13);
+  border-radius: 8px;
+  padding: 14px;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.variant-editor legend {
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.variant-hint {
+  margin: 0;
+  font-size: 12px;
+  color: #5f574e;
+}
+
+.color-editor {
+  display: grid;
+  grid-template-columns: 1fr 72px 44px;
+  gap: 10px;
+  align-items: end;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed rgba(63, 50, 39, 0.16);
+}
+
+.color-editor__images {
+  grid-column: 1 / -1;
+}
+
+.color-editor__images textarea {
+  min-height: 56px;
+}
+
+.color-editor__hex input {
+  width: 100%;
+  height: 44px;
+  padding: 2px;
+}
+
+.color-editor__remove,
+.add-color {
+  min-height: 44px;
+  border: 1px solid rgba(63, 50, 39, 0.16);
+  background: transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  color: #a2594c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.color-editor__remove {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.color-editor__remove:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.add-color {
+  justify-self: start;
+  padding: 0 14px;
+  color: #5b4636;
+}
+
+.stock-matrix-wrap {
+  overflow-x: auto;
+}
+
+.stock-matrix {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.stock-matrix th,
+.stock-matrix td {
+  padding: 4px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.stock-matrix th[scope="row"] {
+  text-align: left;
+  padding-right: 12px;
+  font-weight: 500;
+}
+
+.stock-matrix input {
+  width: 64px;
+  min-height: 44px;
+  text-align: center;
+}
+
+/* Область нажатия кнопок админки — не меньше 44×44 px */
+.admin-actions button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.admin-logout,
+.admin-sidebar nav a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .admin-page input,
+  .admin-page select,
+  .admin-page .button,
+  .admin-content .back-link {
+    min-height: 44px;
+  }
+
+  .admin-page input[type="checkbox"] {
+    min-height: 0;
+    width: 22px;
+    height: 22px;
+  }
+
+  .admin-page label.toggle {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
 }

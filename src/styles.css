@@ -5,7 +5,7 @@
   --cream: #eee7dd;
   --sand: #ddd1c1;
   --ink: #27231f;
-  --muted: #80786e;
+  --muted: #6b6359; /* было #80786e (3,96:1), теперь ≥ 4,8:1 на paper и cream */
   --brown: #5b4636;
   --line: rgba(63, 50, 39, 0.13);
   font-family: Manrope, Arial, sans-serif;
@@ -1352,5 +1352,82 @@ footer .eyebrow {
   .reveal {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Бейджи наличия в карточке */
+.product-badge--low {
+  background: #f6e6c8;
+  color: #6b4510;
+}
+
+.product-badge--out {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* Круглые кнопки на фото визуально остаются 32–36 px,
+   но область нажатия расширена до 44×44 px. */
+.heart-button::after,
+.quick-add::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+
+/* ---------- Мобильные области нажатия: не меньше 44×44 px ---------- */
+@media (max-width: 900px) {
+  /* Иконки в шапке и в меню остаются того же размера,
+     невидимый ::after расширяет зону нажатия. */
+  .icon-button,
+  .menu-button {
+    position: relative;
+  }
+
+  .icon-button::after,
+  .menu-button::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+  }
+
+  .brand,
+  .mobile-pill,
+  .mobile-drawer__footer .button {
+    min-height: 44px;
+  }
+
+  .filters button,
+  .sort-button {
+    min-height: 44px;
+  }
+
+  .search-box input,
+  .promo-apply input,
+  .promo-apply button,
+  .checkout-note input,
+  .contact-form input,
+  .contact-form textarea {
+    min-height: 44px;
+  }
+
+  /* Отдельные текстовые ссылки: зона нажатия растёт вверх и вниз
+     через padding, отрицательный margin сохраняет прежнюю вёрстку. */
+  .back-link,
+  .text-link,
+  .size-guide-toggle,
+  .size-wa-link,
+  .product-ig-post,
+  .product-info h3 a,
+  .checkout-item-body h2 a,
+  .footer-links a,
+  .footer-bottom a,
+  .all-products,
+  .delivery-message a,
+  .mobile-drawer__ig {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-block: -10px;
   }
 }

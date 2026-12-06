@@ -11,7 +11,15 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Reveal, SmartImage } from "../components/Motion";
 import ProductCard from "../components/ProductCard";
+import VariantSelector from "../components/VariantSelector";
 import { buildWhatsAppUrl } from "../hooks/useStore";
+import {
+  getDefaultSelection,
+  getGallery,
+  getStock,
+  productStatus,
+} from "../lib/product";
+import { useSettings } from "../hooks/settingsContext";
 
 const sizeHints = {
   Стандарт: "Единый размер · комфортно садится на 42–46 (S–M)",
@@ -28,18 +36,30 @@ function ProductView({
   favorites,
   onToggleFavorite,
 }) {
-  const availableSizes =
-    Array.isArray(product.sizes) && product.sizes.length
-      ? product.sizes
-      : ["Стандарт"];
-  const gallery =
-    Array.isArray(product.images) && product.images.length
-      ? product.images
-      : product.image
-        ? [product.image]
-        : [];
-
-  const [size, setSize] = useState(availableSizes[0]);
+  const { lowStockThreshold } = useSettings();
+  const availableSizes = product.sizes;
+  // Размер выбираем заранее, только если он единственный: при нескольких
+  // размерах покупатель выбирает сам.
+  const [selection, setSelection] = useState(() => {
+    const initial = getDefaultSelection(product);
+    return {
+      colorId: initial.colorId,
+      size: product.sizes.length === 1 ? initial.size : null,
+    };
+  });
+  // Цвет или размер могли пропасть после правки в админке.
+  const colorId = product.colors.some((color) => color.id === selection.colorId)
+    ? selection.colorId
+    : getDefaultSelection(product).colorId;
+  const size =
+    selection.size &&
+    availableSizes.includes(selection.size) &&
+    getStock(product, colorId, selection.size) !== 0
+      ? selection.size
+      : null;
+  const gallery = getGallery(product, colorId);
+  const soldOut = productStatus(product, lowStockThreshold) === "out";
+  const canBuy = Boolean(size);
   const [activeImage, setActiveImage] = useState(0);
   const [added, setAdded] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
@@ -56,14 +76,30 @@ function ProductView({
   const related = products
     .filter((item) => item.id !== product.id)
     .slice(0, 3);
-  const currentSrc = gallery[activeImage] || product.image;
+  const currentSrc = gallery[activeImage] || gallery[0] || product.image;
+
+  const changeColor = (nextColor) => {
+    setActiveImage(0);
+    setSelection((current) => ({
+      colorId: nextColor,
+      size:
+        current.size && getStock(product, nextColor, current.size) !== 0
+          ? current.size
+          : product.sizes.length === 1 &&
+              getStock(product, nextColor, product.sizes[0]) !== 0
+            ? product.sizes[0]
+            : null,
+    }));
+  };
   const waHref = buildWhatsAppUrl(
     brandInfo?.whatsappNumber,
-    `Здравствуйте! Подскажите, пожалуйста, по замерам для «${product.name}» (размер ${size}).`,
+    size
+      ? `Здравствуйте! Подскажите, пожалуйста, по замерам для «${product.name}» (размер ${size}).`
+      : `Здравствуйте! Подскажите, пожалуйста, по размерам для «${product.name}».`,
   );
 
   const handleAdd = () => {
-    onAdd(product, size);
+    if (!onAdd(product, { colorId, size })) return;
     setAdded(true);
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => setAdded(false), 1400);
@@ -130,25 +166,27 @@ function ProductView({
             </p>
           )}
 
-          <div className="size-row">
-            <span>Размер</span>
-            <div>
-              {availableSizes.map((item) => (
-                <button
-                  type="button"
-                  key={item}
-                  className={
-                    size === item
-                      ? "size-button size-button--active"
-                      : "size-button"
-                  }
-                  onClick={() => setSize(item)}
-                >
-                  {item}
-                </button>
+          {product.specs.length > 0 && (
+            <dl className="product-specs">
+              {product.specs.map((spec) => (
+                <div key={spec.label}>
+                  <dt>{spec.label}</dt>
+                  <dd>{spec.value}</dd>
+                </div>
               ))}
-            </div>
-          </div>
+            </dl>
+          )}
+
+          <VariantSelector
+            product={product}
+            colorId={colorId}
+            size={size}
+            onColorChange={changeColor}
+            onSizeChange={(item) =>
+              setSelection({ colorId, size: item })
+            }
+            idPrefix="product"
+          />
 
           <div className="size-meta">
             <button
@@ -160,7 +198,9 @@ function ProductView({
               <span>
                 {showGuide
                   ? "Скрыть ориентир"
-                  : sizeHints[size] || `Размер: ${size}`}
+                  : size
+                    ? sizeHints[size] || `Размер: ${size}`
+                    : "Ориентир по размерам"}
               </span>
             </button>
             <a
@@ -197,8 +237,13 @@ function ProductView({
               type="button"
               className="button button--dark product-buy"
               onClick={handleAdd}
+              disabled={!canBuy}
             >
-              {added ? (
+              {soldOut ? (
+                "Нет в наличии"
+              ) : !canBuy ? (
+                "Выберите размер"
+              ) : added ? (
                 <>
                   Добавлено <Check size={17} />
                 </>

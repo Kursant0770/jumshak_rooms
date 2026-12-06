@@ -40,7 +40,7 @@ export default function Shop({
         filter === "Все" || product.category === filter;
       if (!matchesCategory) return false;
       if (!normalizedQuery) return true;
-      const haystack = `${product.name} ${product.category} ${product.color} ${product.description || ""}`.toLowerCase();
+      const haystack = `${product.name} ${product.category} ${product.color} ${(product.colors || []).map((color) => color.name).join(" ")} ${product.description || ""}`.toLowerCase();
       return haystack.includes(normalizedQuery);
     });
     const ordered = newestFirst ? filtered : [...filtered].reverse();

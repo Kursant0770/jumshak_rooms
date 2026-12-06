@@ -202,3 +202,10 @@ export const initialBrandInfo = {
   city: "Бишкек, Кыргызстан",
   note: "Онлайн-магазин. Для заказа пишите в Instagram Direct или привяжите WhatsApp в админке.",
 };
+
+// Настройки магазина, которые меняются в админке.
+// lowStockThreshold — при остатке варианта не больше этого числа
+// показываем «Заканчивается».
+export const initialSettings = {
+  lowStockThreshold: 2,
+};

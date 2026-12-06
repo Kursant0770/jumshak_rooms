@@ -1,7 +1,15 @@
-import { Check, Heart, Plus } from "lucide-react";
+import { Check, Heart, Plus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useSettings } from "../hooks/settingsContext";
+import {
+  STOCK_LABELS,
+  getDefaultSelection,
+  needsSelection,
+  productStatus,
+} from "../lib/product";
 import { SmartImage } from "./Motion";
+import VariantSelector from "./VariantSelector";
 
 export default function ProductCard({
   product,
@@ -10,8 +18,19 @@ export default function ProductCard({
   onToggleFavorite,
   index = 0,
 }) {
+  const { lowStockThreshold } = useSettings();
   const [added, setAdded] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [pickerColor, setPickerColor] = useState(
+    () => getDefaultSelection(product).colorId,
+  );
   const timerRef = useRef(null);
+  // Цвет мог исчезнуть после правки в админке — тогда берём первый доступный.
+  const activeColor = product.colors.some((color) => color.id === pickerColor)
+    ? pickerColor
+    : getDefaultSelection(product).colorId;
+  const status = productStatus(product, lowStockThreshold);
+  const soldOut = status === "out";
 
   useEffect(
     () => () => {
@@ -20,11 +39,36 @@ export default function ProductCard({
     [],
   );
 
-  const handleQuickAdd = () => {
-    onAdd(product);
+  useEffect(() => {
+    if (!pickerOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") setPickerOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [pickerOpen]);
+
+  const flashAdded = () => {
     setAdded(true);
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => setAdded(false), 1200);
+  };
+
+  // Если выбирать нечего (один цвет и один размер) — добавляем сразу.
+  // Иначе открываем выбор варианта, а не подставляем размер молча.
+  const handleQuickAdd = () => {
+    if (needsSelection(product)) {
+      setPickerOpen((open) => !open);
+      return;
+    }
+    if (onAdd(product)) flashAdded();
+  };
+
+  const handlePick = (size) => {
+    if (onAdd(product, { colorId: activeColor, size })) {
+      setPickerOpen(false);
+      flashAdded();
+    }
   };
 
   return (
@@ -40,8 +84,14 @@ export default function ProductCard({
             fallbackTitle={product.name}
           />
         </Link>
-        {product.badge && (
-          <span className="product-badge">{product.badge}</span>
+        {soldOut || status === "low" ? (
+          <span
+            className={`product-badge product-badge--${soldOut ? "out" : "low"}`}
+          >
+            {STOCK_LABELS[status]}
+          </span>
+        ) : (
+          product.badge && <span className="product-badge">{product.badge}</span>
         )}
         <button
           type="button"
@@ -54,14 +104,46 @@ export default function ProductCard({
         >
           <Heart size={18} fill={isFavorite ? "currentColor" : "none"} />
         </button>
-        <button
-          type="button"
-          className={added ? "quick-add quick-add--done" : "quick-add"}
-          onClick={handleQuickAdd}
-          aria-label={`Добавить ${product.name} в корзину`}
-        >
-          {added ? <Check size={18} /> : <Plus size={20} />}
-        </button>
+        {!soldOut && (
+          <button
+            type="button"
+            className={added ? "quick-add quick-add--done" : "quick-add"}
+            onClick={handleQuickAdd}
+            aria-label={
+              needsSelection(product)
+                ? `Выбрать размер: ${product.name}`
+                : `Добавить ${product.name} в корзину`
+            }
+            aria-expanded={needsSelection(product) ? pickerOpen : undefined}
+          >
+            {added ? <Check size={18} /> : <Plus size={20} />}
+          </button>
+        )}
+        {pickerOpen && (
+          <div
+            className="quick-picker"
+            role="dialog"
+            aria-label={`Выбор варианта: ${product.name}`}
+          >
+            <button
+              type="button"
+              className="quick-picker__close"
+              onClick={() => setPickerOpen(false)}
+              aria-label="Закрыть выбор"
+            >
+              <X size={16} />
+            </button>
+            <VariantSelector
+              product={product}
+              colorId={activeColor}
+              size={null}
+              onColorChange={setPickerColor}
+              onSizeChange={handlePick}
+              idPrefix={`quick-${product.id}`}
+              showStatus={false}
+            />
+          </div>
+        )}
       </div>
       <div className="product-info">
         <p>

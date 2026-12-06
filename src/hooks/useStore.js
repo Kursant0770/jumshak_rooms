@@ -3,13 +3,23 @@ import {
   initialBrandInfo,
   initialProducts,
   initialPromo,
+  initialSettings,
 } from "../data/catalog";
+import {
+  buildCartLines,
+  getColor,
+  getStock,
+  lineKey,
+  migrateCart,
+  normalizeProduct,
+} from "../lib/product";
 
 const PRODUCTS_KEY = "jumshak-products-v3";
 const PROMO_KEY = "jumshak-promo-v2";
 const BRAND_KEY = "jumshak-brand-v1";
 const CART_KEY = "jumshak-cart-v1";
 const FAVORITES_KEY = "jumshak-favorites-v1";
+const SETTINGS_KEY = "jumshak-settings-v1";
 
 function load(key, fallback) {
   try {
@@ -50,9 +60,17 @@ function migrateImages(item) {
   return migrated;
 }
 
-function loadWithImageMigration(key, fallback) {
-  const items = load(key, fallback);
-  return items === fallback ? items : items.map(migrateImages);
+// Товары старого формата (без colors/variants) переводим в модель вариантов
+// без потери полей: один цвет из product.color, остатки «не ведутся».
+function loadProducts() {
+  const items = load(PRODUCTS_KEY, initialProducts);
+  return items
+    .filter((item) => item && typeof item === "object" && item.id)
+    .map((item) => normalizeProduct(migrateImages(item)));
+}
+
+function loadSettings() {
+  return { ...initialSettings, ...load(SETTINGS_KEY, initialSettings) };
 }
 
 export function buildWhatsAppUrl(number, message = "") {
@@ -63,16 +81,22 @@ export function buildWhatsAppUrl(number, message = "") {
     : `https://wa.me/${digits}`;
 }
 
+function selectionText(product, colorId, size) {
+  const color = getColor(product, colorId);
+  return product.colors.length > 1 && color ? `${color.name}, ${size}` : size;
+}
+
 export function useStore() {
-  const [products, setProducts] = useState(() =>
-    loadWithImageMigration(PRODUCTS_KEY, initialProducts),
-  );
+  const [products, setProducts] = useState(loadProducts);
   const [promo, setPromo] = useState(() => load(PROMO_KEY, initialPromo));
   const [brandInfo, setBrandInfo] = useState(() =>
     load(BRAND_KEY, initialBrandInfo),
   );
+  const [settings, setSettingsState] = useState(loadSettings);
+  // Корзина хранит только ссылки { productId, colorId, size, quantity }.
+  // Название, цена и фото берутся из каталога при показе (см. cartLines).
   const [cart, setCart] = useState(() =>
-    loadWithImageMigration(CART_KEY, []),
+    migrateCart(load(CART_KEY, []), products),
   );
   const [favorites, setFavorites] = useState(() => load(FAVORITES_KEY, []));
   const [toast, setToast] = useState(null);
@@ -108,6 +132,10 @@ export function useStore() {
     () => localStorage.setItem(BRAND_KEY, JSON.stringify(brandInfo)),
     [brandInfo],
   );
+  useEffect(
+    () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)),
+    [settings],
+  );
   useEffect(() => localStorage.setItem(CART_KEY, JSON.stringify(cart)), [cart]);
   useEffect(
     () => localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites)),
@@ -120,68 +148,156 @@ export function useStore() {
     [],
   );
 
+  const cartLines = useMemo(
+    () => buildCartLines(cart, products),
+    [cart, products],
+  );
   const cartTotal = useMemo(
-    () => cart.reduce((sum, item) => sum + item.price * item.quantity, 0),
-    [cart],
+    () =>
+      cartLines.reduce(
+        (sum, line) => sum + line.price * line.effectiveQuantity,
+        0,
+      ),
+    [cartLines],
+  );
+  const cartCount = useMemo(
+    () => cartLines.reduce((sum, line) => sum + line.quantity, 0),
+    [cartLines],
+  );
+
+  // Избранное считаем только по существующим товарам: удалённый в админке
+  // товар не должен оставаться в счётчике.
+  const favoriteCount = useMemo(
+    () => favorites.filter((id) => products.some((item) => item.id === id)).length,
+    [favorites, products],
   );
 
   const saveProduct = (draft) =>
     setProducts((items) => {
-      const product = { ...draft, id: draft.id || crypto.randomUUID() };
+      const product = normalizeProduct({
+        ...draft,
+        id: draft.id || crypto.randomUUID(),
+      });
       return items.some((item) => item.id === product.id)
         ? items.map((item) => (item.id === product.id ? product : item))
         : [product, ...items];
     });
 
+  const setSettings = (next) =>
+    setSettingsState((current) => {
+      const merged = { ...current, ...next };
+      const threshold = Math.floor(Number(merged.lowStockThreshold));
+      return {
+        ...merged,
+        lowStockThreshold:
+          Number.isFinite(threshold) && threshold >= 0
+            ? threshold
+            : initialSettings.lowStockThreshold,
+      };
+    });
+
+  /**
+   * Добавляет вариант товара в корзину. Возвращает true, если добавлено.
+   * Без выбранного цвета/размера (когда выбирать есть из чего) и для
+   * недоступного варианта ничего не добавляет.
+   */
+  const addToCart = (product, selection = {}, options = {}) => {
+    const current = products.find((item) => item.id === product.id) || product;
+    let { colorId, size } = selection;
+    if (!colorId && current.colors.length === 1) colorId = current.colors[0].id;
+    if (!size && current.sizes.length === 1) size = current.sizes[0];
+    if (!colorId || !size) {
+      if (!options.silent) {
+        showToast(
+          `Выберите ${!colorId ? "цвет" : "размер"} для «${current.name}»`,
+        );
+      }
+      return false;
+    }
+    const stock = getStock(current, colorId, size);
+    if (stock === 0) {
+      if (!options.silent) showToast("Этого варианта сейчас нет в наличии");
+      return false;
+    }
+    const key = lineKey(current.id, colorId, size);
+    const existing = cart.find(
+      (item) => lineKey(item.productId, item.colorId, item.size) === key,
+    );
+    const nextQuantity = (existing?.quantity || 0) + 1;
+    if (stock !== null && nextQuantity > stock) {
+      if (!options.silent) {
+        showToast(`В наличии только ${stock} шт. — все уже в корзине`);
+      }
+      return false;
+    }
+    setCart((items) =>
+      items.some(
+        (item) => lineKey(item.productId, item.colorId, item.size) === key,
+      )
+        ? items.map((item) =>
+            lineKey(item.productId, item.colorId, item.size) === key
+              ? { ...item, quantity: item.quantity + 1 }
+              : item,
+          )
+        : [...items, { productId: current.id, colorId, size, quantity: 1 }],
+    );
+    if (!options.silent) {
+      showToast(
+        `«${current.name}» (${selectionText(current, colorId, size)}) в корзине`,
+        "Корзина",
+        "/cart",
+      );
+    }
+    return true;
+  };
+
+  const updateQuantity = (key, quantity) => {
+    const line = cartLines.find((item) => item.key === key);
+    let next = quantity;
+    if (line && line.maxQuantity !== null && next > line.maxQuantity) {
+      next = line.maxQuantity;
+      showToast(`В наличии только ${line.maxQuantity} шт.`);
+    }
+    setCart((items) =>
+      next < 1
+        ? items.filter(
+            (item) => lineKey(item.productId, item.colorId, item.size) !== key,
+          )
+        : items.map((item) =>
+            lineKey(item.productId, item.colorId, item.size) === key
+              ? { ...item, quantity: next }
+              : item,
+          ),
+    );
+  };
+
   return {
     products,
     promo,
     brandInfo,
+    settings,
     cart,
+    cartLines,
+    cartCount,
     favorites,
+    favoriteCount,
     cartTotal,
     toast,
     showToast,
     dismissToast,
     setPromo,
     setBrandInfo,
+    setSettings,
     saveProduct,
     removeProduct: (id) =>
       setProducts((items) => items.filter((item) => item.id !== id)),
-    addToCart: (product, size) => {
-      const resolvedSize =
-        size ||
-        (Array.isArray(product.sizes) && product.sizes[0]) ||
-        "Стандарт";
-      setCart((items) => {
-        const found = items.find(
-          (item) => item.id === product.id && item.size === resolvedSize,
-        );
-        return found
-          ? items.map((item) =>
-              item === found ? { ...item, quantity: item.quantity + 1 } : item,
-            )
-          : [...items, { ...product, size: resolvedSize, quantity: 1 }];
-      });
-      showToast(
-        `«${product.name}» (${resolvedSize}) в корзине`,
-        "Корзина",
-        "/cart",
-      );
-    },
-    updateQuantity: (id, size, quantity) =>
+    addToCart,
+    updateQuantity,
+    removeFromCart: (key) =>
       setCart((items) =>
-        quantity < 1
-          ? items.filter((item) => !(item.id === id && item.size === size))
-          : items.map((item) =>
-              item.id === id && item.size === size
-                ? { ...item, quantity }
-                : item,
-            ),
-      ),
-    removeFromCart: (id, size) =>
-      setCart((items) =>
-        items.filter((item) => !(item.id === id && item.size === size)),
+        items.filter(
+          (item) => lineKey(item.productId, item.colorId, item.size) !== key,
+        ),
       ),
     toggleFavorite: (id) => {
       const product = products.find((item) => item.id === id);

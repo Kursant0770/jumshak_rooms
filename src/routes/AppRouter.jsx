@@ -7,6 +7,7 @@ import {
   useLocation,
 } from "react-router-dom";
 import { useStore } from "../hooks/useStore";
+import { SettingsContext } from "../hooks/settingsContext";
 import AdminGate from "../components/AdminGate";
 import Admin from "../components/Admin";
 import StoreLayout from "../layout/StoreLayout";
@@ -44,17 +45,15 @@ function ScrollManager() {
 export default function AppRouter() {
   const store = useStore();
   return (
+    <SettingsContext.Provider value={store.settings}>
     <BrowserRouter>
       <ScrollManager />
       <Routes>
         <Route
           element={
             <StoreLayout
-              cartCount={store.cart.reduce(
-                (sum, item) => sum + item.quantity,
-                0,
-              )}
-              favoriteCount={store.favorites.length}
+              cartCount={store.cartCount}
+              favoriteCount={store.favoriteCount}
               brandInfo={store.brandInfo}
               toast={store.toast}
               onDismissToast={store.dismissToast}
@@ -123,6 +122,7 @@ export default function AppRouter() {
                 favorites={store.favorites}
                 onAdd={store.addToCart}
                 onToggleFavorite={store.toggleFavorite}
+                onShowToast={store.showToast}
               />
             }
           />
@@ -130,7 +130,7 @@ export default function AppRouter() {
             path="/cart"
             element={
               <CartPage
-                cart={store.cart}
+                lines={store.cartLines}
                 total={store.cartTotal}
                 promo={store.promo}
                 brandInfo={store.brandInfo}
@@ -154,5 +154,6 @@ export default function AppRouter() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
+    </SettingsContext.Provider>
   );
 }
