@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Full-size product photo originals (kept locally, not deployed)
+product-originals/

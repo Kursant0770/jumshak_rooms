@@ -30,6 +30,31 @@ function load(key, fallback) {
   }
 }
 
+// Раньше фото товаров были временными ссылками Instagram CDN, а они истекают.
+// В сохранённых данных (localStorage) такие ссылки заменяем локальными фото
+// того же товара из каталога. Остальные поля и правки из админки не трогаем.
+const isExpiringCdnUrl = (url) =>
+  typeof url === "string" && url.includes(".fbcdn.net/");
+
+const initialById = new Map(initialProducts.map((item) => [item.id, item]));
+
+function migrateImages(item) {
+  if (!item || typeof item !== "object") return item;
+  const source = initialById.get(item.id);
+  const hasExpiring =
+    isExpiringCdnUrl(item.image) ||
+    (Array.isArray(item.images) && item.images.some(isExpiringCdnUrl));
+  if (!source || !hasExpiring) return item;
+  const migrated = { ...item, image: source.image };
+  if ("images" in item || source.images) migrated.images = source.images;
+  return migrated;
+}
+
+function loadWithImageMigration(key, fallback) {
+  const items = load(key, fallback);
+  return items === fallback ? items : items.map(migrateImages);
+}
+
 export function buildWhatsAppUrl(number, message = "") {
   const digits = String(number || "").replace(/\D/g, "");
   if (!digits) return "";
@@ -40,13 +65,15 @@ export function buildWhatsAppUrl(number, message = "") {
 
 export function useStore() {
   const [products, setProducts] = useState(() =>
-    load(PRODUCTS_KEY, initialProducts),
+    loadWithImageMigration(PRODUCTS_KEY, initialProducts),
   );
   const [promo, setPromo] = useState(() => load(PROMO_KEY, initialPromo));
   const [brandInfo, setBrandInfo] = useState(() =>
     load(BRAND_KEY, initialBrandInfo),
   );
-  const [cart, setCart] = useState(() => load(CART_KEY, []));
+  const [cart, setCart] = useState(() =>
+    loadWithImageMigration(CART_KEY, []),
+  );
   const [favorites, setFavorites] = useState(() => load(FAVORITES_KEY, []));
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);

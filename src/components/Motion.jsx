@@ -51,13 +51,24 @@ export function Reveal({
   );
 }
 
+// Локальные фото товаров лежат в двух размерах: /products/<id>/<n>-640.webp и -1280.webp.
+const LOCAL_PRODUCT_IMAGE = /^(\/products\/.+)-(640|1280)\.webp$/;
+
+function buildSrcSet(src) {
+  const match = LOCAL_PRODUCT_IMAGE.exec(src || "");
+  if (!match) return undefined;
+  return `${match[1]}-640.webp 640w, ${match[1]}-1280.webp 1280w`;
+}
+
 function SmartImageInner({
   src,
   alt,
   className = "",
   loading = "lazy",
+  sizes = "(max-width: 700px) 100vw, 33vw",
   fallbackTitle,
 }) {
+  const srcSet = buildSrcSet(src);
   const imgRef = useRef(null);
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -88,6 +99,8 @@ function SmartImageInner({
     <img
       ref={imgRef}
       src={src}
+      srcSet={srcSet}
+      sizes={srcSet ? sizes : undefined}
       alt={alt}
       loading={loading}
       className={`smart-image ${loaded ? "is-loaded" : ""} ${className}`.trim()}

@@ -126,6 +126,7 @@ export default function CartPage({
                   <SmartImage
                     src={item.image}
                     alt={item.name}
+                    sizes="160px"
                     fallbackTitle={item.name}
                   />
                 </Link>

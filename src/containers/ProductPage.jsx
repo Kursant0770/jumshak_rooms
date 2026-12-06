@@ -81,6 +81,7 @@ function ProductView({
               src={currentSrc}
               alt={product.name}
               loading="eager"
+              sizes="(max-width: 900px) 100vw, 50vw"
               fallbackTitle={product.name}
             />
             <span>{product.badge || "jumshak rooms"}</span>
@@ -102,6 +103,7 @@ function ProductView({
                   <SmartImage
                     src={src}
                     alt={`${product.name} — фото ${index + 1}`}
+                    sizes="120px"
                     fallbackTitle={`${index + 1}`}
                   />
                 </button>
