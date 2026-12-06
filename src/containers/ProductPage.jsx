@@ -18,6 +18,7 @@ import {
   getDefaultSelection,
   getGallery,
   getStock,
+  hasClearBadge,
   productStatus,
   stockStatus,
 } from "../lib/product";
@@ -27,11 +28,6 @@ import "./product.css";
 // Мерки ниже пока не подтверждены владелицей магазина, поэтому блок
 // с ними скрыт. Когда мерки подтвердят — поставить true.
 const SIZE_HINTS_CONFIRMED = false;
-
-// Метка на фото — свободный текст из админки. Показываем только метки
-// с однозначным смыслом. «В наличии», «2 цвета», «Зима» и т. п. скрыты:
-// они могут расходиться с реальными остатками и цветами товара.
-const CLEAR_BADGES = new Set(["новинка", "хит"]);
 
 // Отступ закреплённой колонки от верха окна: шапка 72px + воздух.
 const STICKY_TOP = 96;
@@ -174,9 +170,7 @@ function ProductView({
   }, []);
 
   const photos = gallery.length ? gallery : [product.image];
-  const showBadge = CLEAR_BADGES.has(
-    String(product.badge || "").trim().toLowerCase(),
-  );
+  const showBadge = hasClearBadge(product);
   // Состав и характеристики — одним списком; пустые строки не выводим.
   const details = [
     ...(product.composition

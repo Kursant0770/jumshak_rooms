@@ -5,6 +5,7 @@ import { useSettings } from "../hooks/settingsContext";
 import {
   STOCK_LABELS,
   getDefaultSelection,
+  hasClearBadge,
   needsSelection,
   productStatus,
 } from "../lib/product";
@@ -91,7 +92,9 @@ export default function ProductCard({
             {STOCK_LABELS[status]}
           </span>
         ) : (
-          product.badge && <span className="product-badge">{product.badge}</span>
+          hasClearBadge(product) && (
+            <span className="product-badge">{product.badge}</span>
+          )
         )}
         <button
           type="button"

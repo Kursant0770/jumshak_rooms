@@ -25,6 +25,15 @@ export const STOCK_LABELS = {
   out: "Нет в наличии",
 };
 
+// Метка на фото — свободный текст из админки. Показываем только метки
+// с однозначным смыслом. «В наличии», «3 цвета», «Зима» и т. п. скрыты:
+// они могут расходиться с реальными остатками и вариантами товара.
+const CLEAR_BADGES = new Set(["новинка", "хит"]);
+
+export function hasClearBadge(product) {
+  return CLEAR_BADGES.has(String(product?.badge || "").trim().toLowerCase());
+}
+
 function toList(value) {
   if (Array.isArray(value)) return value;
   if (value === null || value === undefined) return [];
