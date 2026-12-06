@@ -1,4 +1,5 @@
 import {
+  ArrowUpDown,
   ArrowUpRight,
   Check,
   MapPin,
@@ -17,6 +18,35 @@ import ProductCard from "./ProductCard";
 // бренда, заменить здесь.
 const storyPhoto = "/products/tweed-jacket/2-1280.webp";
 
+// Привычный порядок размеров; всё остальное («Стандарт» и т. п.) — после.
+const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL"];
+
+const sortSizes = (sizes) =>
+  [...sizes].sort((a, b) => {
+    const ia = SIZE_ORDER.indexOf(a);
+    const ib = SIZE_ORDER.indexOf(b);
+    if (ia === -1 && ib === -1) return 0;
+    if (ia === -1) return 1;
+    if (ib === -1) return -1;
+    return ia - ib;
+  });
+
+const toggleIn = (list, value) =>
+  list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
+
+const parsePrice = (value) => {
+  const number = Number(String(value).replace(/\s/g, ""));
+  return value !== "" && Number.isFinite(number) ? number : null;
+};
+
+function pluralGoods(count) {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (mod10 === 1 && mod100 !== 11) return "товар";
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "товара";
+  return "товаров";
+}
+
 export default function Shop({
   products,
   onAdd,
@@ -28,6 +58,55 @@ export default function Shop({
   const [filter, setFilter] = useState("Все");
   const [newestFirst, setNewestFirst] = useState(true);
   const [query, setQuery] = useState("");
+  // Дополнительные фильтры есть только на странице каталога.
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [priceFrom, setPriceFrom] = useState("");
+  const [priceTo, setPriceTo] = useState("");
+  const [colorFilter, setColorFilter] = useState([]);
+  const [sizeFilter, setSizeFilter] = useState([]);
+
+  // Варианты фильтров берём из самих товаров: цвета и размеры,
+  // которые заведены в админке, без выдуманных значений.
+  const colorOptions = useMemo(() => {
+    const byName = new Map();
+    for (const product of products) {
+      for (const color of product.colors || []) {
+        if (color?.name && !byName.has(color.name)) {
+          byName.set(color.name, color.hex || "");
+        }
+      }
+    }
+    return [...byName].map(([name, hex]) => ({ name, hex }));
+  }, [products]);
+
+  const sizeOptions = useMemo(
+    () =>
+      sortSizes(new Set(products.flatMap((product) => product.sizes || []))),
+    [products],
+  );
+
+  const priceBounds = useMemo(() => {
+    const prices = products.map((product) => product.price).filter(Boolean);
+    return prices.length
+      ? { min: Math.min(...prices), max: Math.max(...prices) }
+      : null;
+  }, [products]);
+
+  const extraFilterCount =
+    (parsePrice(priceFrom) !== null || parsePrice(priceTo) !== null ? 1 : 0) +
+    colorFilter.length +
+    sizeFilter.length;
+  const hasActiveFilters =
+    filter !== "Все" || query.trim() !== "" || extraFilterCount > 0;
+
+  const resetFilters = () => {
+    setFilter("Все");
+    setQuery("");
+    setPriceFrom("");
+    setPriceTo("");
+    setColorFilter([]);
+    setSizeFilter([]);
+  };
 
   const categories = useMemo(
     () => ["Все", ...new Set(products.map((product) => product.category))],
@@ -36,17 +115,43 @@ export default function Shop({
 
   const shown = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
+    const from = parsePrice(priceFrom);
+    const to = parsePrice(priceTo);
     const filtered = products.filter((product) => {
       const matchesCategory =
         filter === "Все" || product.category === filter;
       if (!matchesCategory) return false;
+      if (from !== null && product.price < from) return false;
+      if (to !== null && product.price > to) return false;
+      if (
+        colorFilter.length &&
+        !(product.colors || []).some((color) => colorFilter.includes(color.name))
+      ) {
+        return false;
+      }
+      if (
+        sizeFilter.length &&
+        !(product.sizes || []).some((size) => sizeFilter.includes(size))
+      ) {
+        return false;
+      }
       if (!normalizedQuery) return true;
       const haystack = `${product.name} ${product.category} ${product.color} ${(product.colors || []).map((color) => color.name).join(" ")} ${product.description || ""}`.toLowerCase();
       return haystack.includes(normalizedQuery);
     });
     const ordered = newestFirst ? filtered : [...filtered].reverse();
     return compact ? ordered.slice(0, 3) : ordered;
-  }, [compact, filter, newestFirst, products, query]);
+  }, [
+    colorFilter,
+    compact,
+    filter,
+    newestFirst,
+    priceFrom,
+    priceTo,
+    products,
+    query,
+    sizeFilter,
+  ]);
 
   const isFeaturedThree = compact && shown.length === 3;
 
@@ -115,16 +220,157 @@ export default function Shop({
                 )}
               </div>
             )}
+            {standalone && (
+              <button
+                type="button"
+                className={
+                  filtersOpen
+                    ? "filter-toggle filter-toggle--open"
+                    : "filter-toggle"
+                }
+                aria-expanded={filtersOpen}
+                aria-controls="catalog-filter-panel"
+                onClick={() => setFiltersOpen((open) => !open)}
+              >
+                <SlidersHorizontal size={16} />
+                <span>Фильтры</span>
+                {extraFilterCount > 0 && <b>{extraFilterCount}</b>}
+              </button>
+            )}
             <button
               type="button"
               className="sort-button"
               onClick={() => setNewestFirst((value) => !value)}
             >
-              <SlidersHorizontal size={16} />
+              {standalone ? (
+                <ArrowUpDown size={16} />
+              ) : (
+                <SlidersHorizontal size={16} />
+              )}
               <span>{newestFirst ? "сначала новые" : "сначала ранние"}</span>
             </button>
           </div>
         </div>
+
+        {standalone && filtersOpen && (
+          <div
+            className="filter-panel"
+            id="catalog-filter-panel"
+            role="region"
+            aria-label="Фильтры каталога"
+          >
+            <fieldset className="filter-group">
+              <legend>Цена, сом</legend>
+              <div className="price-range">
+                <label>
+                  <span>от</span>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min="0"
+                    step="100"
+                    value={priceFrom}
+                    placeholder={priceBounds ? String(priceBounds.min) : ""}
+                    onChange={(event) => setPriceFrom(event.target.value)}
+                    aria-label="Цена от"
+                  />
+                </label>
+                <span className="price-range__dash" aria-hidden="true">
+                  —
+                </span>
+                <label>
+                  <span>до</span>
+                  <input
+                    type="number"
+                    inputMode="numeric"
+                    min="0"
+                    step="100"
+                    value={priceTo}
+                    placeholder={priceBounds ? String(priceBounds.max) : ""}
+                    onChange={(event) => setPriceTo(event.target.value)}
+                    aria-label="Цена до"
+                  />
+                </label>
+              </div>
+            </fieldset>
+
+            {colorOptions.length > 0 && (
+              <fieldset className="filter-group">
+                <legend>Цвет</legend>
+                <div className="filter-chips">
+                  {colorOptions.map((color) => {
+                    const active = colorFilter.includes(color.name);
+                    return (
+                      <button
+                        type="button"
+                        key={color.name}
+                        className={
+                          active ? "filter-chip filter-chip--active" : "filter-chip"
+                        }
+                        aria-pressed={active}
+                        onClick={() =>
+                          setColorFilter((list) => toggleIn(list, color.name))
+                        }
+                      >
+                        {color.hex && (
+                          <span
+                            className="filter-chip__swatch"
+                            style={{ background: color.hex }}
+                            aria-hidden="true"
+                          />
+                        )}
+                        {color.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            )}
+
+            {sizeOptions.length > 0 && (
+              <fieldset className="filter-group">
+                <legend>Размер</legend>
+                <div className="filter-chips">
+                  {sizeOptions.map((size) => {
+                    const active = sizeFilter.includes(size);
+                    return (
+                      <button
+                        type="button"
+                        key={size}
+                        className={
+                          active ? "filter-chip filter-chip--active" : "filter-chip"
+                        }
+                        aria-pressed={active}
+                        onClick={() =>
+                          setSizeFilter((list) => toggleIn(list, size))
+                        }
+                      >
+                        {size}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            )}
+          </div>
+        )}
+
+        {standalone && (
+          <div className="catalog-summary">
+            <p aria-live="polite">
+              Найдено: {shown.length} {pluralGoods(shown.length)}
+            </p>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                className="filter-reset"
+                onClick={resetFilters}
+              >
+                <X size={14} /> Сбросить фильтры
+              </button>
+            )}
+          </div>
+        )}
 
         {shown.length > 0 ? (
           <div
@@ -151,10 +397,7 @@ export default function Shop({
             <button
               type="button"
               className="button button--dark"
-              onClick={() => {
-                setFilter("Все");
-                setQuery("");
-              }}
+              onClick={resetFilters}
             >
               Показать все вещи
             </button>

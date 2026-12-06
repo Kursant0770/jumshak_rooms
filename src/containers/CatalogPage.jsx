@@ -1,5 +1,6 @@
 import { Reveal } from "../components/Motion";
 import Shop from "../components/Shop";
+import "./catalog.css";
 
 export default function CatalogPage({
   products,

@@ -1,0 +1,450 @@
+/*
+ * Каталог в стиле главной: ровный светлый фон, прямые углы, спокойная
+ * типографика. Все правила ограничены .catalog-page, поэтому главная,
+ * избранное и страница товара (они используют те же карточки) не меняются.
+ */
+
+.catalog-page {
+  background: var(--paper);
+}
+
+/* ---------- Шапка страницы ---------- */
+.catalog-page .catalog-page__mast {
+  background: var(--paper);
+  padding-top: 72px;
+  padding-bottom: 8px;
+}
+
+.catalog-page .catalog-page__mast::after {
+  content: none;
+}
+
+.catalog-page .catalog-page__mast .eyebrow {
+  font: 600 11px/1.4 Manrope, Arial, sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brown);
+  margin: 0 0 20px;
+}
+
+.catalog-page .catalog-page__mast h1 {
+  font: 500 clamp(36px, 4.4vw, 60px) / 1.06 "Playfair Display", serif;
+  letter-spacing: -0.02em;
+}
+
+.catalog-page .catalog-page__mast h1 i {
+  font-weight: 500;
+}
+
+.catalog-page .catalog-page__mast p:last-child {
+  max-width: 360px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.catalog-page .catalog--standalone {
+  padding-top: 48px;
+}
+
+/* ---------- Категории, поиск, кнопки ---------- */
+/* Категории — отдельной строкой и с переносом: сколько бы их ни завели
+   в админке, все видны сразу. Поиск и кнопки — строкой ниже. */
+.catalog-page .catalog-toolbar {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding-top: 8px;
+  margin-bottom: 0;
+}
+
+.catalog-page .filters {
+  flex-wrap: wrap;
+  overflow-x: visible;
+  gap: 0 14px;
+}
+
+.catalog-page .filter,
+.catalog-page .sort-button,
+.catalog-page .filter-toggle,
+.catalog-page .filter-reset {
+  flex-shrink: 0;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 500 12px Manrope, Arial, sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.catalog-page .filter {
+  min-width: 44px;
+  padding: 10px 6px;
+}
+
+.catalog-page .filter:hover,
+.catalog-page .sort-button:hover,
+.catalog-page .filter-toggle:hover,
+.catalog-page .filter-reset:hover,
+.catalog-page .filter--active,
+.catalog-page .filter--active:hover {
+  background: transparent;
+  color: var(--ink);
+}
+
+.catalog-page .filter--active {
+  border-bottom-color: var(--ink);
+}
+
+.catalog-page .catalog-controls {
+  justify-content: flex-end;
+  gap: 20px;
+}
+
+.catalog-page .catalog-controls .search-box {
+  margin-right: auto;
+}
+
+.catalog-page .search-box {
+  min-height: 44px;
+  padding: 0 2px;
+  gap: 8px;
+  border: 0;
+  border-bottom: 1px solid rgba(39, 35, 31, 0.28);
+  border-radius: 0;
+  background: transparent;
+}
+
+.catalog-page .search-box:focus-within {
+  border-color: var(--ink);
+}
+
+.catalog-page .search-box input {
+  width: 170px;
+  font-size: 14px;
+}
+
+.catalog-page .search-box input::placeholder {
+  color: var(--muted);
+}
+
+.catalog-page .search-clear {
+  width: 44px;
+  height: 44px;
+  margin-right: -12px;
+}
+
+.catalog-page .sort-button,
+.catalog-page .filter-toggle,
+.catalog-page .filter-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 2px;
+}
+
+.catalog-page .filter-toggle--open {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.catalog-page .filter-toggle b {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-grid;
+  place-items: center;
+  background: var(--ink);
+  color: var(--paper);
+  font: 600 11px/1 Manrope, Arial, sans-serif;
+  letter-spacing: 0;
+}
+
+/* ---------- Панель фильтров ---------- */
+.catalog-page .filter-panel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px 56px;
+  margin-top: 16px;
+  padding: 28px 0;
+  border-block: 1px solid var(--line);
+  animation: rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.catalog-page .filter-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.catalog-page .filter-group legend {
+  padding: 0;
+  margin-bottom: 14px;
+  font: 600 11px/1.4 Manrope, Arial, sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brown);
+}
+
+.catalog-page .price-range {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.catalog-page .price-range label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.catalog-page .price-range input {
+  width: 104px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(39, 35, 31, 0.28);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.catalog-page .price-range input:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+
+.catalog-page .price-range__dash {
+  color: var(--muted);
+}
+
+.catalog-page .filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.catalog-page .filter-chip {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgba(39, 35, 31, 0.28);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.catalog-page .filter-chip:hover {
+  border-color: var(--ink);
+}
+
+.catalog-page .filter-chip--active,
+.catalog-page .filter-chip--active:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.catalog-page .filter-chip__swatch {
+  width: 12px;
+  height: 12px;
+  border: 1px solid rgba(39, 35, 31, 0.25);
+}
+
+/* ---------- Счётчик и сброс ---------- */
+.catalog-page .catalog-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  margin: 16px 0 28px;
+}
+
+.catalog-page .catalog-summary p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.catalog-page .filter-reset {
+  color: var(--ink);
+  border-bottom-color: rgba(39, 35, 31, 0.28);
+}
+
+.catalog-page .filter-reset:hover {
+  border-bottom-color: var(--ink);
+}
+
+/* ---------- Сетка и карточки ---------- */
+.catalog-page .product-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 48px 20px;
+}
+
+/* Фото товаров сняты в пропорции 3:4 — не обрезаем и не искажаем. */
+.catalog-page .product-card .product-image {
+  aspect-ratio: 3 / 4;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.catalog-page .product-image img {
+  filter: none;
+}
+
+.catalog-page .product-badge {
+  border-radius: 0;
+  padding: 6px 10px;
+  font: 600 11px Manrope, Arial, sans-serif;
+  letter-spacing: 0.1em;
+}
+
+.catalog-page .heart-button,
+.catalog-page .quick-add {
+  border-radius: 0;
+}
+
+.catalog-page .product-info {
+  padding: 16px 0 0;
+}
+
+.catalog-page .product-info p {
+  margin: 0 0 8px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.catalog-page .product-info h3 {
+  font: 500 15px/1.35 Manrope, Arial, sans-serif;
+  margin: 0 0 6px;
+}
+
+.catalog-page .product-info h3 a:hover {
+  color: var(--brown);
+}
+
+.catalog-page .product-info b {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Цена со скидкой — приглушённый терракотовый, старая цена — зачёркнута. */
+.catalog-page .product-price-line:has(del) b {
+  color: #8a3f2f;
+}
+
+.catalog-page .product-info del {
+  font-size: 12px;
+}
+
+.catalog-page .empty-filter p {
+  font: 500 24px "Playfair Display", serif;
+}
+
+.catalog-page .empty-filter .button {
+  border-radius: 0;
+  min-height: 52px;
+  padding: 0 28px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ---------- Планшет ---------- */
+@media (max-width: 1100px) {
+  .catalog-page .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .catalog-page .filter-panel {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .catalog-page .filter-group:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Телефон ---------- */
+@media (max-width: 760px) {
+  .catalog-page .catalog-page__mast {
+    padding-top: 40px;
+    padding-bottom: 0;
+  }
+
+  .catalog-page .catalog--standalone {
+    padding-top: 28px;
+  }
+
+  .catalog-page .catalog-controls {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 20px;
+  }
+
+  .catalog-page .catalog-controls .search-box {
+    flex: 1 1 100%;
+    margin-right: 0;
+  }
+
+  .catalog-page .filter-panel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 24px 0;
+  }
+
+  .catalog-page .price-range label {
+    flex: 1;
+  }
+
+  .catalog-page .price-range input {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .catalog-page .catalog-summary {
+    margin: 8px 0 20px;
+  }
+
+  .catalog-page .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px 12px;
+  }
+
+  .catalog-page .product-info p {
+    font-size: 11px;
+    letter-spacing: 0.06em;
+  }
+
+  .catalog-page .product-info h3 {
+    font-size: 14px;
+  }
+
+  .catalog-page .product-info b {
+    font-size: 13px;
+  }
+}
