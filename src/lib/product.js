@@ -258,6 +258,7 @@ export function buildCartLines(cart, products) {
         name: product.name,
         category: product.category,
         price: product.price,
+        oldPrice: product.oldPrice,
         image: getGallery(product, item.colorId)[0] || product.image,
         colorName: color?.name || "",
         showColor: product.colors.length > 1,

@@ -9,10 +9,14 @@ import {
   Tag,
   Trash2,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Reveal, SmartImage } from "../components/Motion";
 import { buildWhatsAppUrl } from "../hooks/useStore";
+import "./cart.css";
+
+// Отступ закреплённой панели заказа от верха окна: шапка 72px + воздух.
+const STICKY_TOP = 96;
 
 export default function CartPage({
   lines,
@@ -32,6 +36,11 @@ export default function CartPage({
   const [copyFailed, setCopyFailed] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const clearTimerRef = useRef(null);
+  const summaryRef = useRef(null);
+  // Панель заказа закрепляем, только если она целиком помещается в окно:
+  // иначе нижние кнопки были бы недоступны.
+  const [stickySummary, setStickySummary] = useState(false);
+  const hasLines = lines.length > 0;
 
   useEffect(
     () => () => {
@@ -39,6 +48,23 @@ export default function CartPage({
     },
     [],
   );
+
+  useLayoutEffect(() => {
+    const node = summaryRef.current;
+    if (!node) return undefined;
+    const update = () =>
+      setStickySummary(
+        node.offsetHeight + STICKY_TOP + 24 <= window.innerHeight,
+      );
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [hasLines]);
 
   // В заказ идут только доступные варианты и не больше остатка.
   const orderLines = lines.filter((line) => line.effectiveQuantity > 0);
@@ -169,36 +195,60 @@ export default function CartPage({
                   />
                 </Link>
                 <div className="checkout-item-body">
-                  <p>
-                    {line.category}
-                    {line.showColor && line.colorName
-                      ? ` · ${line.colorName}`
-                      : ""}{" "}
-                    · размер {line.size}
-                  </p>
-                  <h2>
-                    <Link to={`/catalog/${line.productId}`}>{line.name}</Link>
-                  </h2>
+                  <div className="checkout-item__info">
+                    <p className="checkout-item__category">{line.category}</p>
+                    <h2>
+                      <Link to={`/catalog/${line.productId}`}>{line.name}</Link>
+                    </h2>
+                    <p className="checkout-item__meta">
+                      {line.showColor && line.colorName && (
+                        <span>Цвет: {line.colorName}</span>
+                      )}
+                      <span>Размер: {line.size}</span>
+                    </p>
+                  </div>
                   {line.status === "unavailable" ? (
-                    <b>
+                    <p className="checkout-item__price checkout-item__price--off">
                       <del>{line.price.toLocaleString("ru-RU")} сом</del>
-                    </b>
+                    </p>
                   ) : (
-                    <b>
-                      {(line.price * line.effectiveQuantity).toLocaleString(
-                        "ru-RU",
-                      )}{" "}
-                      сом
-                    </b>
+                    <p
+                      className={
+                        line.oldPrice
+                          ? "checkout-item__price checkout-item__price--sale"
+                          : "checkout-item__price"
+                      }
+                    >
+                      <b>
+                        {(line.price * line.effectiveQuantity).toLocaleString(
+                          "ru-RU",
+                        )}{" "}
+                        сом
+                      </b>
+                      {line.oldPrice && (
+                        <del>
+                          {(
+                            line.oldPrice * line.effectiveQuantity
+                          ).toLocaleString("ru-RU")}{" "}
+                          сом
+                        </del>
+                      )}
+                      {line.effectiveQuantity > 1 && (
+                        <small>
+                          {line.price.toLocaleString("ru-RU")} сом ×{" "}
+                          {line.effectiveQuantity}
+                        </small>
+                      )}
+                    </p>
                   )}
                   {line.status === "unavailable" && (
-                    <small className="line-warning">
+                    <small className="line-warning line-warning--out">
                       Этого варианта больше нет в наличии — он не попадёт в
                       заказ
                     </small>
                   )}
                   {line.status === "limited" && (
-                    <small className="line-warning">
+                    <small className="line-warning line-warning--limited">
                       В наличии только {line.maxQuantity} шт. — в заказ попадёт{" "}
                       {line.maxQuantity}
                     </small>
@@ -241,7 +291,14 @@ export default function CartPage({
             ))}
           </div>
 
-          <aside className="checkout-summary">
+          <aside
+            ref={summaryRef}
+            className={
+              stickySummary
+                ? "checkout-summary checkout-summary--sticky"
+                : "checkout-summary"
+            }
+          >
             <p>Ваш заказ</p>
             <div className="summary-row">
               <span>Товары · {count}</span>

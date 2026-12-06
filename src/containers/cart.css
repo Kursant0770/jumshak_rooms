@@ -1,0 +1,485 @@
+/*
+ * Корзина в стиле главной, каталога и страницы товара: светлый фон,
+ * прямые углы, тонкие линии. Все правила ограничены .cart-page, поэтому
+ * избранное и другие страницы с общими классами не меняются.
+ */
+
+.cart-page {
+  background: var(--paper);
+}
+
+/* ---------- Шапка ---------- */
+.cart-page .cart-page__head {
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--line);
+}
+
+.cart-page .cart-page__head .eyebrow {
+  margin: 0 0 16px;
+  font: 600 11px/1.4 Manrope, Arial, sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brown);
+}
+
+.cart-page .cart-page__head h1 {
+  font: 500 clamp(36px, 4.4vw, 60px) / 1.06 "Playfair Display", serif;
+  letter-spacing: -0.02em;
+}
+
+.cart-page .cart-page__head h1 i {
+  font-weight: 500;
+}
+
+/* ---------- Сетка: список и панель заказа ---------- */
+.cart-page .checkout-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
+  gap: clamp(40px, 5vw, 80px);
+  align-items: start;
+  padding-top: 0;
+}
+
+/* ---------- Список товаров: строки через тонкие линии ---------- */
+.cart-page .checkout-items {
+  gap: 0;
+}
+
+.cart-page .checkout-items article {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 24px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Фото сняты в пропорции 3:4 — показываем целиком, без обрезки. */
+.cart-page .checkout-thumb-link {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  background: var(--cream);
+}
+
+.cart-page .checkout-items img {
+  object-fit: contain;
+  filter: none;
+}
+
+/* ---------- Строка товара ---------- */
+/* Слева — категория, название, цвет и размер; справа — цена.
+   Ниже на всю ширину — предупреждение о наличии и количество. */
+.cart-page .checkout-item-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "info price"
+    "warn warn"
+    "qty qty";
+  column-gap: 24px;
+  align-content: start;
+}
+
+.cart-page .checkout-item__info {
+  grid-area: info;
+  min-width: 0;
+}
+
+.cart-page .checkout-items .checkout-item__category {
+  margin: 0 0 8px;
+  font: 600 11px/1.4 Manrope, Arial, sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cart-page .checkout-items h2 {
+  margin: 0 0 8px;
+  font: 500 16px/1.35 Manrope, Arial, sans-serif;
+  overflow-wrap: break-word;
+}
+
+.cart-page .checkout-items h2 a:hover {
+  color: var(--brown);
+}
+
+.cart-page .checkout-items .checkout-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: 0;
+  font: 400 13px/1.5 Manrope, Arial, sans-serif;
+  color: var(--muted);
+}
+
+/* Цена: сумма за строку, старая цена и цена за штуку — под ней. */
+.cart-page .checkout-items .checkout-item__price {
+  grid-area: price;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  margin: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cart-page .checkout-item__price b {
+  font: 600 15px/1.35 Manrope, Arial, sans-serif;
+}
+
+.cart-page .checkout-item__price--sale b {
+  color: #8a3f2f;
+}
+
+.cart-page .checkout-item__price del,
+.cart-page .checkout-item__price small {
+  font: 400 13px/1.4 Manrope, Arial, sans-serif;
+  color: var(--muted);
+}
+
+.cart-page .checkout-item__price--off del {
+  font-size: 15px;
+}
+
+/* Предупреждения о наличии: точка и текст, как статус на странице товара. */
+.cart-page .line-warning {
+  grid-area: warn;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 0;
+  font: 400 13px/1.45 Manrope, Arial, sans-serif;
+}
+
+.cart-page .line-warning::before {
+  content: "";
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  margin-top: 0.5em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.cart-page .line-warning--out {
+  color: #9a3b2e;
+}
+
+.cart-page .line-warning--limited {
+  color: #8a5a12;
+}
+
+.cart-page .checkout-items .is-unavailable h2 a {
+  color: var(--muted);
+}
+
+/* Количество: − и + с числом — одна группа, удаление — справа. */
+.cart-page .quantity-control {
+  grid-area: qty;
+  gap: 0;
+  margin-top: 16px;
+}
+
+.cart-page .quantity-control button:not(.remove-item) {
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(39, 35, 31, 0.28);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.cart-page .quantity-control button:not(.remove-item):hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.cart-page .quantity-control button:disabled {
+  opacity: 1;
+  color: rgba(39, 35, 31, 0.3);
+}
+
+.cart-page .quantity-control span {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  border-block: 1px solid rgba(39, 35, 31, 0.28);
+  font: 500 14px Manrope, Arial, sans-serif;
+}
+
+.cart-page .quantity-control .remove-item {
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  transition: color 0.2s ease;
+}
+
+.cart-page .quantity-control .remove-item:hover {
+  color: var(--ink);
+}
+
+/* ---------- Панель заказа ---------- */
+.cart-page .checkout-summary {
+  margin-top: 28px;
+  padding: 32px 28px 24px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.cart-page .checkout-summary > p {
+  margin: 0 0 20px;
+  font: 500 24px/1.2 "Playfair Display", serif;
+}
+
+.cart-page .summary-row {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+
+.cart-page .summary-row b {
+  font-weight: 600;
+}
+
+.cart-page .summary-row--discount {
+  color: #8a3f2f;
+}
+
+.cart-page .summary-row--total {
+  padding: 16px 0 4px;
+  border-bottom: 0;
+  font-size: 16px;
+}
+
+/* Промокод */
+.cart-page .promo-apply {
+  margin: 20px 0 0;
+}
+
+.cart-page .promo-apply__row {
+  gap: 10px;
+  padding: 0 0 0 12px;
+  border: 1px solid rgba(39, 35, 31, 0.28);
+  background: transparent;
+  color: var(--muted);
+}
+
+.cart-page .promo-apply__row:focus-within {
+  border-color: var(--ink);
+}
+
+.cart-page .promo-apply__row input {
+  min-height: 44px;
+  color: var(--ink);
+}
+
+.cart-page .promo-apply__row input::placeholder {
+  color: var(--muted);
+}
+
+.cart-page .promo-apply__row button {
+  align-self: stretch;
+  min-height: 44px;
+  padding: 0 14px;
+  border-left: 1px solid rgba(39, 35, 31, 0.28);
+  background: transparent;
+  color: var(--ink);
+  font: 600 11px Manrope, Arial, sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.cart-page .promo-apply__row button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.cart-page .promo-msg {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.cart-page .promo-msg--err {
+  color: #8a3f2f;
+}
+
+.cart-page .promo-msg--ok {
+  color: var(--ink);
+}
+
+/* Комментарий к заказу */
+.cart-page .checkout-note {
+  gap: 8px;
+  margin: 20px 0 0;
+}
+
+.cart-page .checkout-note span {
+  font: 600 11px/1.4 Manrope, Arial, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cart-page .checkout-note input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(39, 35, 31, 0.28);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+}
+
+.cart-page .checkout-note input:focus {
+  outline: none;
+  border-color: var(--ink);
+}
+
+.cart-page .checkout-note input::placeholder {
+  color: var(--muted);
+}
+
+/* Кнопки */
+.cart-page .checkout-summary .button {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  padding: 0 20px;
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  font: 600 12px Manrope, Arial, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cart-page .checkout-summary .button--dark {
+  margin-top: 24px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.cart-page .checkout-summary .button:hover:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+
+.cart-page .checkout-summary .button--dark:hover:not(:disabled) {
+  background: var(--brown);
+  border-color: var(--brown);
+}
+
+.cart-page .checkout-summary .button--dark:disabled {
+  opacity: 1;
+  background: transparent;
+  border-color: rgba(39, 35, 31, 0.28);
+  color: var(--muted);
+}
+
+.cart-page .summary-secondary-btn {
+  background: transparent;
+  color: var(--ink);
+}
+
+.cart-page .summary-secondary-btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.cart-page .order-text-fallback {
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--cream);
+}
+
+.cart-page .clear-cart {
+  margin-top: 12px;
+  color: var(--muted);
+}
+
+.cart-page .clear-cart:hover {
+  color: var(--ink);
+}
+
+.cart-page .clear-cart.is-confirming {
+  color: #8a3f2f;
+}
+
+/* Панель закрепляется, только когда целиком помещается в окно
+   (класс ставит CartPage после замера). */
+@media (min-width: 901px) {
+  .cart-page .checkout-summary--sticky {
+    position: sticky;
+    top: 96px;
+  }
+}
+
+/* ---------- Планшет и телефон ---------- */
+@media (max-width: 900px) {
+  .cart-page .checkout-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .cart-page .checkout-summary {
+    margin-top: 32px;
+  }
+}
+
+@media (max-width: 560px) {
+  .cart-page .cart-page__head {
+    padding-bottom: 20px;
+  }
+
+  .cart-page .cart-page__head .eyebrow {
+    margin-bottom: 10px;
+  }
+
+  .cart-page .checkout-items article {
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 16px;
+    padding: 20px 0;
+  }
+
+  /* На телефоне цена — под названием, чтобы длинное название
+     не сжималось в узкую колонку. */
+  .cart-page .checkout-item-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "info"
+      "price"
+      "warn"
+      "qty";
+  }
+
+  .cart-page .checkout-items .checkout-item__price {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 10px;
+    margin-top: 8px;
+    text-align: left;
+  }
+
+  .cart-page .checkout-items h2 {
+    font-size: 15px;
+  }
+
+  .cart-page .quantity-control {
+    margin-top: 12px;
+  }
+
+  .cart-page .checkout-summary {
+    padding: 24px 18px 16px;
+  }
+}
