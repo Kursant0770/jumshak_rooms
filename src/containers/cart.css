@@ -263,6 +263,25 @@
   font-size: 16px;
 }
 
+/* Доставка и оплата — короткая справка под итогом */
+/* Селектор длиннее, чем у заголовка «Ваш заказ» (.checkout-summary > p),
+   иначе справка получила бы его крупный шрифт. */
+.cart-page .checkout-summary > .checkout-delivery-note {
+  margin: 12px 0 0;
+  font: 400 13px/1.6 Manrope, Arial, sans-serif;
+  color: var(--muted);
+}
+
+.cart-page .checkout-delivery-note a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.cart-page .checkout-delivery-note a:hover {
+  color: var(--brown);
+}
+
 /* Промокод */
 .cart-page .promo-apply {
   margin: 20px 0 0;

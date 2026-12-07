@@ -317,6 +317,13 @@ export default function CartPage({
               <b>{finalTotal.toLocaleString("ru-RU")} сом</b>
             </div>
 
+            <p className="checkout-delivery-note">
+              Условия и стоимость доставки зависят от региона.{" "}
+              <Link to="/delivery">Подробнее о доставке</Link>
+              <br />
+              Отправка заказов — только после полной оплаты.
+            </p>
+
             {promo?.active && (
               <form className="promo-apply" onSubmit={applyPromo}>
                 <div className="promo-apply__row">

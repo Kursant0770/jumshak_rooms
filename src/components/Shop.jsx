@@ -477,18 +477,18 @@ export function Delivery({ brandInfo }) {
             <MapPin />
             <b>Кыргызстан</b>
             <span>
-              Бишкек — 1–2 дня
+              Бишкек — отправка в течение 30 минут
               <br />
-              Регионы — 2–4 дня
+              Регионы — до 2 рабочих дней
             </span>
           </Reveal>
           <Reveal as="article" delay={120}>
             <Package />
             <b>Казахстан и Россия</b>
             <span>
-              Отправляем каждую неделю
+              СДЭК, от пункта до пункта
               <br />
-              Пришлём трек-номер
+              Казахстан — 5–7, Россия — 7–12 рабочих дней
             </span>
           </Reveal>
           <Reveal as="article" className="delivery-message" delay={200}>
