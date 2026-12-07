@@ -34,7 +34,7 @@ function markSeen() {
  * Полноэкранная заставка при входе на главную.
  * Пока она открыта, остальной сайт недоступен (inert) и не прокручивается,
  * фокус — на кнопке «Войти». Закрывается кнопкой, Enter, пробелом, Esc,
- * кликом, прокруткой колесом или свайпом вверх.
+ * прокруткой колесом или свайпом вверх.
  */
 export default function Splash() {
   const [phase, setPhase] = useState(() => (wasSeen() ? "gone" : "shown"));
@@ -124,7 +124,6 @@ export default function Splash() {
       role="dialog"
       aria-modal="true"
       aria-label="Jumshak Rooms"
-      onClick={enter}
       onTouchStart={(event) => {
         touchStartY.current = event.touches[0]?.clientY ?? null;
       }}
@@ -156,10 +155,7 @@ export default function Splash() {
           ref={buttonRef}
           type="button"
           className="splash__enter"
-          onClick={(event) => {
-            event.stopPropagation();
-            enter();
-          }}
+          onClick={enter}
         >
           Войти
         </button>
