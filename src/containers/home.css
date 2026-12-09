@@ -1,138 +1,52 @@
 /*
- * Главная страница в минималистичной витринной подаче (референс Meilinen).
- * Все правила ограничены классом .home, чтобы каталог, карточка товара,
- * избранное и корзина оставались без изменений.
+ * Главная страница: только полноэкранное фото (100vh) без отвлекающих
+ * элементов и футер ниже. Все правила ограничены классом .home.
  */
 
 .home {
-  background: var(--paper);
+  background: var(--ink);
 }
 
-.home-catalog {
-  padding: 48px 0 96px;
-}
-
-.home-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 64px 36px;
-  align-items: start;
-}
-
-/* Фото товаров сняты в пропорции 3:4 — показываем крупно, без скруглений и теней. */
-.home .product-card .product-image {
-  aspect-ratio: 3 / 4;
-  border-radius: 0;
-  box-shadow: none;
+.home-hero {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   background: var(--cream);
 }
 
-.home .product-image img {
-  filter: none;
+.home-hero__photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
 }
 
-.home .product-info {
-  padding: 14px 0 0;
+/* Мягкое затемнение по левому и верхнему краю, чтобы белая навигация
+   всегда читалась поверх любого участка фотографии. */
+.home-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(22, 18, 15, 0.34) 0%,
+    rgba(22, 18, 15, 0.12) 26%,
+    rgba(22, 18, 15, 0) 48%
+  );
+  pointer-events: none;
 }
 
-/* На главной оставляем только название и цену под ним. */
-.home .product-info > p,
-.home .product-card__colors {
-  display: none;
-}
-
-.home .product-info h3 {
-  font: 500 14px/1.4 Manrope, Arial, sans-serif;
-  letter-spacing: -0.005em;
-  color: var(--ink);
-  margin: 0 0 4px;
-}
-
-.home .product-info h3 a:hover {
-  color: var(--brown);
-}
-
-.home .product-price-line {
-  gap: 8px;
-}
-
-.home .product-info b {
-  font: 400 13px/1.4 Manrope, Arial, sans-serif;
-  color: var(--muted);
-}
-
-.home .product-info del {
-  font-size: 12px;
-}
-
-/* Сдержанная ссылка перехода в полный каталог */
-.home-more {
-  margin-top: 64px;
-  display: flex;
-  justify-content: center;
-}
-
-.home-all {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0 4px;
-  font: 500 12px/1 Manrope, Arial, sans-serif;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink);
-  border-bottom: 1px solid var(--ink);
-  transition:
-    color 0.2s ease,
-    border-color 0.2s ease,
-    opacity 0.2s ease;
-}
-
-.home-all:hover {
-  opacity: 0.65;
-}
-
-/* ---------- Планшет ---------- */
 @media (max-width: 1200px) {
-  .home-catalog {
-    padding: 36px 0 76px;
-  }
-
-  .home-grid {
-    gap: 48px 24px;
-  }
-
-  .home-more {
-    margin-top: 52px;
-  }
-}
-
-/* ---------- Телефон (2 колонки, крупные фото без обрезки) ---------- */
-@media (max-width: 760px) {
-  .home-catalog {
-    padding: 20px 0 60px;
-  }
-
-  .home-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 32px 12px;
-  }
-
-  .home .product-info {
-    padding-top: 10px;
-  }
-
-  .home .product-info h3 {
-    font-size: 13px;
-    line-height: 1.35;
-  }
-
-  .home .product-info b {
-    font-size: 12.5px;
-  }
-
-  .home-more {
-    margin-top: 40px;
+  .home-hero::after {
+    background: linear-gradient(
+      180deg,
+      rgba(22, 18, 15, 0.34) 0%,
+      rgba(22, 18, 15, 0.1) 18%,
+      rgba(22, 18, 15, 0) 36%
+    );
   }
 }

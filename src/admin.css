@@ -413,21 +413,7 @@ textarea {
   font-size: 11px;
 }
 
-/* Mobile Responsive Overrides */
-@media (max-width: 820px) {
-  .nav,
-  .header-ig {
-    display: none;
-  }
-  .menu-button {
-    display: inline-grid;
-  }
-  /* Без навигации: логотип слева, иконки справа. */
-  .nav-wrap {
-    grid-template-columns: auto 1fr;
-    grid-template-areas: "brand actions";
-  }
-}
+/* Mobile Responsive Overrides (admin) */
 
 @media (max-width: 760px) {
   .shell {

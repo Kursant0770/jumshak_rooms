@@ -1,6 +1,6 @@
 import { ArrowRight, ArrowUp, ArrowUpRight, Camera } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Link, Outlet } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router-dom";
 import Header from "../components/Header";
 import { Reveal, ToastBanner } from "../components/Motion";
 import { buildWhatsAppUrl } from "../hooks/useStore";
@@ -85,9 +85,12 @@ export default function StoreLayout({
   toast,
   onDismissToast,
 }) {
+  const { pathname } = useLocation();
+  const isHome = pathname === "/";
+
   return (
     <>
-      <div className="store-shell">
+      <div className={isHome ? "store-shell store-shell--home" : "store-shell"}>
         <Header
           cartCount={cartCount}
           favoriteCount={favoriteCount}

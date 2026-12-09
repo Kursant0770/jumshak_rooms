@@ -45,7 +45,9 @@ export function Logo({ onClick }) {
 export default function Header({ cartCount, favoriteCount, brandInfo }) {
   const [openKey, setOpenKey] = useState(null);
   const [scrolled, setScrolled] = useState(false);
+  const [pastHero, setPastHero] = useState(false);
   const location = useLocation();
+  const isHome = location.pathname === "/";
   const routeKey = `${location.pathname}${location.search}${location.hash}`;
   const open = openKey === routeKey;
   const menuBtnRef = useRef(null);
@@ -62,10 +64,18 @@ export default function Header({ cartCount, favoriteCount, brandInfo }) {
     brandInfo?.instagramUrl || "https://www.instagram.com/jumshak.rooms/";
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 14);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 14);
+      const threshold = window.innerWidth <= 1200 ? 24 : 120;
+      setPastHero(window.scrollY > threshold);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -122,12 +132,17 @@ export default function Header({ cartCount, favoriteCount, brandInfo }) {
     };
   }, [open]);
 
+  const overlayHome = isHome && !pastHero;
+
   return (
     <>
-      <aside className="sidebar" aria-label="Боковая навигация">
+      <aside
+        className={overlayHome ? "sidebar sidebar--overlay" : "sidebar"}
+        aria-label="Боковая навигация"
+      >
         <div className="sidebar__brand">
           <Link className="brand brand--sidebar" to="/" onClick={() => close(false)}>
-            <img src={logoImage} alt="Jumshak rooms" />
+            {!overlayHome && <img src={logoImage} alt="Jumshak rooms" />}
             <span className="brand__title">JUMSHAK ROOMS</span>
           </Link>
         </div>
@@ -206,10 +221,43 @@ export default function Header({ cartCount, favoriteCount, brandInfo }) {
       </aside>
 
       <header
-        className={scrolled ? "site-header site-header--scrolled" : "site-header"}
+        className={[
+          "site-header",
+          scrolled && "site-header--scrolled",
+          overlayHome && "site-header--overlay",
+        ]
+          .filter(Boolean)
+          .join(" ")}
       >
         <div className="shell nav-wrap">
-          <Logo onClick={() => close(false)} />
+          <button
+            ref={menuBtnRef}
+            type="button"
+            className="menu-button"
+            aria-label={open ? "Закрыть меню" : "Открыть меню"}
+            aria-expanded={open}
+            aria-controls="mobile-drawer"
+            onClick={() => {
+              if (open) close(true);
+              else {
+                shouldReturnFocusRef.current = false;
+                setOpenKey(routeKey);
+              }
+            }}
+          >
+            {open ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
+          </button>
+          {overlayHome ? (
+            <Link
+              className="brand brand--overlay"
+              to="/"
+              onClick={() => close(false)}
+            >
+              JUMSHAK ROOMS
+            </Link>
+          ) : (
+            <Logo onClick={() => close(false)} />
+          )}
           <div className="header-actions">
             <Link
               to="/favorites"
@@ -227,23 +275,6 @@ export default function Header({ cartCount, favoriteCount, brandInfo }) {
               <ShoppingBag size={19} aria-hidden="true" />
               {cartCount > 0 && <b key={cartCount}>{cartCount}</b>}
             </Link>
-            <button
-              ref={menuBtnRef}
-              type="button"
-              className="menu-button"
-              aria-label={open ? "Закрыть меню" : "Открыть меню"}
-              aria-expanded={open}
-              aria-controls="mobile-drawer"
-              onClick={() => {
-                if (open) close(true);
-                else {
-                  shouldReturnFocusRef.current = false;
-                  setOpenKey(routeKey);
-                }
-              }}
-            >
-              {open ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
-            </button>
           </div>
         </div>
       </header>
