@@ -68,7 +68,15 @@
   pointer-events: none;
 }
 
+.home .promo {
+  padding-left: var(--sidebar-w);
+}
+
 @media (max-width: 1200px) {
+  .home .promo {
+    padding-left: 0;
+  }
+
   .home-hero::after {
     background: linear-gradient(
       180deg,

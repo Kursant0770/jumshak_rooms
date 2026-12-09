@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import Promo from "../components/Promo";
 import "./home.css";
 
 // Полноэкранное фото главной страницы (вдохновлено референсом Meilinen).
@@ -8,7 +9,7 @@ const HERO_PHOTO = {
     "/products/high-collar-cardigan/2-640.webp 640w, /products/high-collar-cardigan/2-1280.webp 1280w",
 };
 
-export default function HomePage() {
+export default function HomePage({ promo, onShowToast }) {
   return (
     <div className="home">
       <Link
@@ -29,6 +30,7 @@ export default function HomePage() {
           <span className="home-hero__rooms">ROOMS</span>
         </span>
       </Link>
+      <Promo promo={promo} onShowToast={onShowToast} />
     </div>
   );
 }
