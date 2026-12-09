@@ -7,6 +7,7 @@ import {
   Plus,
   Save,
   Trash2,
+  Upload,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -78,6 +79,119 @@ function toForm(product) {
   };
 }
 
+const CUSTOM_CATEGORY = "__custom__";
+const MAX_IMAGE_SIDE = 1200;
+
+function readAndCompressImage(file) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(img.width, img.height));
+      const width = Math.max(1, Math.round(img.width * scale));
+      const height = Math.max(1, Math.round(img.height * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        reject(new Error("Canvas unavailable"));
+        return;
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+      const webp = canvas.toDataURL("image/webp", 0.82);
+      resolve(
+        webp.startsWith("data:image/webp")
+          ? webp
+          : canvas.toDataURL("image/jpeg", 0.84),
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Не удалось прочитать изображение"));
+    };
+    img.src = url;
+  });
+}
+
+function PhotoField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  markCover = false,
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const items = linesOf(value);
+
+  const handleFiles = async (event) => {
+    const files = Array.from(event.target.files || []);
+    event.target.value = "";
+    if (!files.length) return;
+    setBusy(true);
+    setError("");
+    try {
+      const encoded = await Promise.all(files.map(readAndCompressImage));
+      const next = [...items, ...encoded].join("\n");
+      onChange(next);
+    } catch {
+      setError("Не удалось загрузить одно из фото. Попробуйте JPG, PNG или WebP.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const removeAt = (idx) => {
+    onChange(items.filter((_, i) => i !== idx).join("\n"));
+  };
+
+  return (
+    <div className="photo-field">
+      <div className="photo-field__head">
+        <span>{label}</span>
+        <label className="admin-upload-btn">
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            hidden
+            disabled={busy}
+            onChange={handleFiles}
+          />
+          <Upload size={14} aria-hidden="true" />
+          <span>{busy ? "Сжимаем..." : "Загрузить фото"}</span>
+        </label>
+      </div>
+      {error && <p className="photo-field__error">{error}</p>}
+      {items.length > 0 && (
+        <div className="admin-photo-thumbs">
+          {items.map((src, idx) => (
+            <div className="admin-photo-thumb" key={`${idx}-${src.slice(0, 32)}`}>
+              <img src={src} alt="" />
+              {markCover && idx === 0 && <em>Обложка</em>}
+              <button
+                type="button"
+                className="admin-photo-thumb__remove"
+                onClick={() => removeAt(idx)}
+                aria-label={`Удалить фото ${idx + 1}`}
+              >
+                <X size={12} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      <textarea
+        placeholder={placeholder}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </div>
+  );
+}
+
 // Состояние формы → товар.
 function fromForm(form) {
   const {
@@ -98,6 +212,7 @@ function fromForm(form) {
   const finalSizes = sizes.length ? sizes : ["Стандарт"];
   return {
     ...rest,
+    category: String(form.category || "").trim() || "Кофточки",
     price: Number(form.price),
     oldPrice: form.oldPrice ? Number(form.oldPrice) : undefined,
     images: linesOf(imagesText),
@@ -137,12 +252,30 @@ export default function Admin({
   setSettings,
   saveProduct,
   removeProduct,
+  storageError,
 }) {
   const [editing, setEditing] = useState(null);
+  const [customCategoryMode, setCustomCategoryMode] = useState(false);
+  const [saveError, setSaveError] = useState("");
   const [notice, setNotice] = useState("");
   const [confirmId, setConfirmId] = useState(null);
   const [activeTab, setActiveTab] = useState("products");
   const draft = editing || toForm(emptyProduct);
+  const categoryOptions = [
+    ...new Set([
+      ...CATEGORIES,
+      ...products.map((item) => item.category).filter(Boolean),
+    ]),
+  ];
+  const isCustomCategory =
+    customCategoryMode ||
+    (Boolean(draft.category) && !categoryOptions.includes(draft.category));
+
+  const openEditor = (product) => {
+    setCustomCategoryMode(false);
+    setSaveError("");
+    setEditing(toForm(product));
+  };
 
   useEffect(() => {
     if (!editing) return undefined;
@@ -160,15 +293,25 @@ export default function Admin({
 
   const persistProduct = (event) => {
     event.preventDefault();
-    saveProduct(fromForm(draft));
+    const result = saveProduct(fromForm(draft));
+    if (result && !result.ok) {
+      setNotice("");
+      setSaveError(result.message);
+      return;
+    }
+    setSaveError("");
     setEditing(null);
     showNotice("Товар сохранён");
   };
 
   const handleDelete = (id) => {
     if (confirmId === id) {
-      removeProduct(id);
+      const result = removeProduct(id);
       setConfirmId(null);
+      if (result && !result.ok) {
+        setNotice("");
+        return;
+      }
       showNotice("Товар удалён");
     } else {
       setConfirmId(id);
@@ -209,6 +352,16 @@ export default function Admin({
       ...draft.stock,
       [variantKey(colorId, size)]: value,
     });
+
+  const fillAllStock = (value) => {
+    const next = {};
+    for (const color of draft.colors) {
+      for (const size of draftSizes) {
+        next[variantKey(color.id, size)] = value;
+      }
+    }
+    updateDraft("stock", next);
+  };
 
   const logout = () => {
     sessionStorage.removeItem("jumshak-admin-authorized");
@@ -279,6 +432,12 @@ export default function Admin({
           {notice && <span className="notice">{notice}</span>}
         </header>
 
+        {storageError && (
+          <p className="admin-storage-error" role="alert">
+            {storageError}
+          </p>
+        )}
+
         <section className="admin-section" id="products">
           <div className="admin-title">
             <div>
@@ -290,13 +449,15 @@ export default function Admin({
             <button
               type="button"
               className="button button--dark"
-              onClick={() => setEditing(toForm(emptyProduct))}
+              onClick={() => openEditor(emptyProduct)}
             >
               <Plus size={17} /> Добавить вещь
             </button>
           </div>
           <div className="admin-table">
-            {products.map((product) => (
+            {products.map((product) => {
+              const status = productStatus(product, settings.lowStockThreshold);
+              return (
               <div className="admin-product" key={product.id}>
                 {product.image ? (
                   <img src={product.image} alt={product.name} />
@@ -308,7 +469,9 @@ export default function Admin({
                   <span>
                     {product.category} · {product.color}
                   </span>
-                  <span className="admin-product__stock">
+                  <span
+                    className={`admin-product__stock admin-product__stock--${status}`}
+                  >
                     {stockSummary(product, settings.lowStockThreshold)}
                   </span>
                 </div>
@@ -317,7 +480,7 @@ export default function Admin({
                 <div className="admin-actions">
                   <button
                     type="button"
-                    onClick={() => setEditing(toForm(product))}
+                    onClick={() => openEditor(product)}
                     aria-label={`Изменить ${product.name}`}
                   >
                     <Edit3 size={17} />
@@ -347,7 +510,8 @@ export default function Admin({
                   </button>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </section>
 
@@ -514,19 +678,44 @@ export default function Admin({
                   onChange={(event) => updateDraft("name", event.target.value)}
                 />
               </label>
-              <label>
-                <span>Категория</span>
-                <select
-                  value={draft.category}
-                  onChange={(event) =>
-                    updateDraft("category", event.target.value)
-                  }
-                >
-                  {CATEGORIES.map((item) => (
-                    <option key={item}>{item}</option>
-                  ))}
-                </select>
-              </label>
+              <div className="admin-category-field">
+                <label>
+                  <span>Категория</span>
+                  <select
+                    value={isCustomCategory ? CUSTOM_CATEGORY : draft.category}
+                    onChange={(event) => {
+                      const val = event.target.value;
+                      if (val === CUSTOM_CATEGORY) {
+                        setCustomCategoryMode(true);
+                        updateDraft("category", "");
+                      } else {
+                        setCustomCategoryMode(false);
+                        updateDraft("category", val);
+                      }
+                    }}
+                  >
+                    {categoryOptions.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                    <option value={CUSTOM_CATEGORY}>+ Новая категория…</option>
+                  </select>
+                </label>
+                {isCustomCategory && (
+                  <label>
+                    <span>Название новой категории</span>
+                    <input
+                      required
+                      placeholder="Например: Платья"
+                      value={draft.category}
+                      onChange={(event) =>
+                        updateDraft("category", event.target.value)
+                      }
+                    />
+                  </label>
+                )}
+              </div>
               <label>
                 <span>Цена, сом</span>
                 <input
@@ -576,16 +765,15 @@ export default function Admin({
                   }
                 />
               </label>
-              <label className="wide">
-                <span>Фото товара — по одной ссылке в строке, первое — обложка</span>
-                <textarea
+              <div className="wide">
+                <PhotoField
+                  label="Фото товара — загрузите с устройства или вставьте ссылки (первое — обложка)"
                   placeholder="/products/my-item/1-1280.webp"
                   value={draft.imagesText}
-                  onChange={(event) =>
-                    updateDraft("imagesText", event.target.value)
-                  }
+                  onChange={(val) => updateDraft("imagesText", val)}
+                  markCover
                 />
-              </label>
+              </div>
 
               <fieldset className="wide variant-editor">
                 <legend>Цвета</legend>
@@ -612,15 +800,16 @@ export default function Admin({
                         }
                       />
                     </label>
-                    <label className="color-editor__images">
-                      <span>Свои фото цвета (необязательно, по строке)</span>
-                      <textarea
+                    <div className="color-editor__images">
+                      <PhotoField
+                        label="Свои фото цвета (необязательно)"
+                        placeholder="Ссылка или загрузка с устройства"
                         value={color.imagesText}
-                        onChange={(event) =>
-                          updateColor(color.id, "imagesText", event.target.value)
+                        onChange={(val) =>
+                          updateColor(color.id, "imagesText", val)
                         }
                       />
-                    </label>
+                    </div>
                     <button
                       type="button"
                       className="color-editor__remove"
@@ -640,9 +829,27 @@ export default function Admin({
               <fieldset className="wide variant-editor">
                 <legend>Остатки по цвету и размеру, шт.</legend>
                 <p className="variant-hint">
-                  Пусто — остаток не ведётся (вещь считается в наличии). 0 —
-                  нет в наличии, такой вариант нельзя добавить в корзину.
+                  Пусто — остаток не ведётся (вещь считается в наличии). Если по
+                  всем вариантам поставить <strong>0</strong>, покупатели увидят
+                  на сайте метку «Нет в наличии» и не смогут добавить товар в
+                  корзину.
                 </p>
+                <div className="stock-quick-actions">
+                  <button
+                    type="button"
+                    className="stock-quick-btn stock-quick-btn--out"
+                    onClick={() => fillAllStock("0")}
+                  >
+                    Нет в наличии (0)
+                  </button>
+                  <button
+                    type="button"
+                    className="stock-quick-btn"
+                    onClick={() => fillAllStock("")}
+                  >
+                    Сбросить учёт (в наличии)
+                  </button>
+                </div>
                 <div className="stock-matrix-wrap">
                   <table className="stock-matrix">
                     <thead>
@@ -702,6 +909,11 @@ export default function Admin({
                 />
               </label>
             </div>
+            {saveError && (
+              <p className="form-save-error" role="alert">
+                {saveError}
+              </p>
+            )}
             <button type="submit" className="button button--dark save-product">
               <Save size={17} /> Сохранить
             </button>

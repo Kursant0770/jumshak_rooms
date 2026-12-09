@@ -110,6 +110,22 @@
   border-radius: 4px;
 }
 
+.admin-storage-error,
+.form-save-error {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(162, 89, 76, 0.35);
+  background: #f9ece9;
+  color: #8a3f2f;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.form-save-error {
+  margin: 16px 0 0;
+}
+
 .admin-section {
   margin-bottom: 56px;
 }
@@ -260,6 +276,10 @@ select {
   font-size: 12.5px;
   color: #27231f;
   outline-color: #5b4636;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 textarea {
@@ -299,10 +319,13 @@ textarea {
 
 .product-form {
   width: min(590px, 100%);
+  max-width: 100%;
+  min-width: 0;
   background: #f7f4ef;
   padding: 28px;
   box-shadow: 0 18px 65px rgba(20, 14, 10, 0.24);
   border-radius: 6px;
+  box-sizing: border-box;
 }
 
 .form-head {
@@ -328,8 +351,12 @@ textarea {
 
 .form-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 14px;
+}
+
+.form-grid > * {
+  min-width: 0;
 }
 
 .form-grid .wide {
@@ -601,7 +628,10 @@ textarea {
   }
   .two-fields,
   .form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .product-form {
+    padding: 20px 16px;
   }
   .form-grid .wide {
     grid-column: auto;
@@ -628,6 +658,151 @@ textarea {
   color: #5f574e;
 }
 
+.admin-product__stock--out {
+  color: #8a3f2f;
+  font-weight: 600;
+}
+
+.admin-product__stock--low {
+  color: #7c5414;
+  font-weight: 600;
+}
+
+.admin-category-field {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.photo-field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.photo-field__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.photo-field__head > span {
+  font-size: 10.5px;
+  color: #5f574e;
+  min-width: 0;
+  flex: 1 1 180px;
+}
+
+.admin-upload-btn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  min-height: 36px;
+  border: 1px solid rgba(63, 50, 39, 0.24);
+  border-radius: 6px;
+  background: #fbfaf8;
+  color: #27231f;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  width: fit-content;
+}
+
+.admin-upload-btn:hover {
+  border-color: #5b4636;
+  background: #f2ece3;
+}
+
+.photo-field__error {
+  margin: 0;
+  font-size: 11.5px;
+  color: #a2594c;
+}
+
+.admin-photo-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-photo-thumb {
+  position: relative;
+  width: 64px;
+  height: 80px;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(63, 50, 39, 0.16);
+  background: #efe8de;
+  flex-shrink: 0;
+}
+
+.admin-photo-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.admin-photo-thumb em {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(39, 35, 31, 0.78);
+  color: #f7f4ef;
+  font-style: normal;
+  font-size: 9px;
+  text-align: center;
+  padding: 2px 3px;
+}
+
+.admin-photo-thumb__remove {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 20px;
+  height: 20px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(39, 35, 31, 0.78);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.stock-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stock-quick-btn {
+  border: 1px solid rgba(63, 50, 39, 0.22);
+  background: #fbfaf8;
+  color: #27231f;
+  border-radius: 6px;
+  padding: 7px 12px;
+  min-height: 36px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.stock-quick-btn:hover {
+  border-color: #5b4636;
+  background: #f2ece3;
+}
+
+.stock-quick-btn--out {
+  color: #8a3f2f;
+  border-color: rgba(138, 63, 47, 0.35);
+}
+
 .variant-editor {
   border: 1px solid rgba(63, 50, 39, 0.13);
   border-radius: 8px;
@@ -635,6 +810,12 @@ textarea {
   margin: 0;
   display: grid;
   gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.variant-editor > * {
   min-width: 0;
 }
 
@@ -652,11 +833,16 @@ textarea {
 
 .color-editor {
   display: grid;
-  grid-template-columns: 1fr 72px 44px;
+  grid-template-columns: minmax(0, 1fr) 64px 44px;
   gap: 10px;
   align-items: end;
   padding-bottom: 12px;
   border-bottom: 1px dashed rgba(63, 50, 39, 0.16);
+  min-width: 0;
+}
+
+.color-editor > * {
+  min-width: 0;
 }
 
 .color-editor__images {

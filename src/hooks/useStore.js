@@ -21,6 +21,24 @@ const CART_KEY = "jumshak-cart-v1";
 const FAVORITES_KEY = "jumshak-favorites-v1";
 const SETTINGS_KEY = "jumshak-settings-v1";
 
+function isQuotaError(error) {
+  return (
+    error?.name === "QuotaExceededError" ||
+    error?.name === "NS_ERROR_DOM_QUOTA_REACHED" ||
+    error?.code === 22 ||
+    error?.code === 1014
+  );
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, quota: isQuotaError(error), error };
+  }
+}
+
 function load(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
@@ -99,6 +117,7 @@ export function useStore() {
     migrateCart(load(CART_KEY, []), products),
   );
   const [favorites, setFavorites] = useState(() => load(FAVORITES_KEY, []));
+  const [storageError, setStorageError] = useState("");
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
 
@@ -120,27 +139,32 @@ export function useStore() {
     setToast(null);
   }, []);
 
-  useEffect(
-    () => localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products)),
-    [products],
-  );
-  useEffect(
-    () => localStorage.setItem(PROMO_KEY, JSON.stringify(promo)),
-    [promo],
-  );
-  useEffect(
-    () => localStorage.setItem(BRAND_KEY, JSON.stringify(brandInfo)),
-    [brandInfo],
-  );
-  useEffect(
-    () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)),
-    [settings],
-  );
-  useEffect(() => localStorage.setItem(CART_KEY, JSON.stringify(cart)), [cart]);
-  useEffect(
-    () => localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites)),
-    [favorites],
-  );
+  // При первом запуске пробуем сохранить стартовый каталог; при ошибке не падаем.
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem(PRODUCTS_KEY)) {
+        writeStorage(PRODUCTS_KEY, products);
+      }
+    } catch {
+      // Доступ к localStorage может быть запрещён настройками браузера.
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    writeStorage(PROMO_KEY, promo);
+  }, [promo]);
+  useEffect(() => {
+    writeStorage(BRAND_KEY, brandInfo);
+  }, [brandInfo]);
+  useEffect(() => {
+    writeStorage(SETTINGS_KEY, settings);
+  }, [settings]);
+  useEffect(() => {
+    writeStorage(CART_KEY, cart);
+  }, [cart]);
+  useEffect(() => {
+    writeStorage(FAVORITES_KEY, favorites);
+  }, [favorites]);
   useEffect(
     () => () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -172,16 +196,30 @@ export function useStore() {
     [favorites, products],
   );
 
-  const saveProduct = (draft) =>
-    setProducts((items) => {
-      const product = normalizeProduct({
-        ...draft,
-        id: draft.id || crypto.randomUUID(),
-      });
-      return items.some((item) => item.id === product.id)
-        ? items.map((item) => (item.id === product.id ? product : item))
-        : [product, ...items];
+  const persistProducts = (next) => {
+    const result = writeStorage(PRODUCTS_KEY, next);
+    setProducts(next);
+    if (!result.ok) {
+      const message = result.quota
+        ? "Память браузера (localStorage) переполнена. Изменения отображаются сейчас, но не сохранятся после перезагрузки страницы — уменьшите число или размер фото."
+        : "Не удалось сохранить изменения в память браузера (localStorage). Изменения отображаются только до перезагрузки страницы.";
+      setStorageError(message);
+      return { ok: false, quota: result.quota, message };
+    }
+    setStorageError("");
+    return { ok: true };
+  };
+
+  const saveProduct = (draft) => {
+    const product = normalizeProduct({
+      ...draft,
+      id: draft.id || crypto.randomUUID(),
     });
+    const next = products.some((item) => item.id === product.id)
+      ? products.map((item) => (item.id === product.id ? product : item))
+      : [product, ...products];
+    return persistProducts(next);
+  };
 
   const setSettings = (next) =>
     setSettingsState((current) => {
@@ -283,6 +321,7 @@ export function useStore() {
     favoriteCount,
     cartTotal,
     toast,
+    storageError,
     showToast,
     dismissToast,
     setPromo,
@@ -290,7 +329,7 @@ export function useStore() {
     setSettings,
     saveProduct,
     removeProduct: (id) =>
-      setProducts((items) => items.filter((item) => item.id !== id)),
+      persistProducts(products.filter((item) => item.id !== id)),
     addToCart,
     updateQuantity,
     removeFromCart: (key) =>
