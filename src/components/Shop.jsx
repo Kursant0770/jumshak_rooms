@@ -10,8 +10,9 @@ import {
   X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { buildWhatsAppUrl } from "../hooks/useStore";
+import { isNewProduct } from "../lib/product";
 import { Reveal, SmartImage } from "./Motion";
 import ProductCard from "./ProductCard";
 
@@ -65,6 +66,16 @@ export default function Shop({
   const [priceTo, setPriceTo] = useState("");
   const [colorFilter, setColorFilter] = useState([]);
   const [sizeFilter, setSizeFilter] = useState([]);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const onlyNew = standalone && searchParams.get("new") === "1";
+
+  const clearNewFilter = () => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete("new");
+      return next;
+    });
+  };
 
   // Варианты фильтров берём из самих товаров: цвета и размеры,
   // которые заведены в админке, без выдуманных значений.
@@ -98,7 +109,7 @@ export default function Shop({
     colorFilter.length +
     sizeFilter.length;
   const hasActiveFilters =
-    filter !== "Все" || query.trim() !== "" || extraFilterCount > 0;
+    onlyNew || filter !== "Все" || query.trim() !== "" || extraFilterCount > 0;
 
   const resetFilters = () => {
     setFilter("Все");
@@ -107,6 +118,7 @@ export default function Shop({
     setPriceTo("");
     setColorFilter([]);
     setSizeFilter([]);
+    if (onlyNew) clearNewFilter();
   };
 
   const categories = useMemo(
@@ -119,6 +131,7 @@ export default function Shop({
     const from = parsePrice(priceFrom);
     const to = parsePrice(priceTo);
     const filtered = products.filter((product) => {
+      if (onlyNew && !isNewProduct(product)) return false;
       const matchesCategory =
         filter === "Все" || product.category === filter;
       if (!matchesCategory) return false;
@@ -147,6 +160,7 @@ export default function Shop({
     compact,
     filter,
     newestFirst,
+    onlyNew,
     priceFrom,
     priceTo,
     products,
@@ -354,9 +368,21 @@ export default function Shop({
 
         {standalone && (
           <div className="catalog-summary">
-            <p aria-live="polite">
-              Найдено: {shown.length} {pluralGoods(shown.length)}
-            </p>
+            <div className="catalog-summary__meta">
+              <p aria-live="polite">
+                Найдено: {shown.length} {pluralGoods(shown.length)}
+              </p>
+              {onlyNew && (
+                <button
+                  type="button"
+                  className="filter-chip filter-chip--active"
+                  onClick={clearNewFilter}
+                  aria-label="Снять фильтр Новинки"
+                >
+                  Новинки <X size={13} aria-hidden="true" />
+                </button>
+              )}
+            </div>
             {hasActiveFilters && (
               <button
                 type="button"
@@ -379,7 +405,7 @@ export default function Shop({
           >
             {shown.map((product, index) => (
               <ProductCard
-                key={`${filter}-${newestFirst}-${product.id}`}
+                key={`${onlyNew}-${filter}-${newestFirst}-${product.id}`}
                 product={product}
                 index={index}
                 onAdd={onAdd}
@@ -390,7 +416,14 @@ export default function Shop({
           </div>
         ) : (
           <div className="empty-filter">
-            <p>По вашему запросу ничего не нашлось.</p>
+            <p>
+              {onlyNew &&
+              filter === "Все" &&
+              query.trim() === "" &&
+              extraFilterCount === 0
+                ? "Товаров с меткой «Новинка» пока нет."
+                : "По вашему запросу ничего не нашлось."}
+            </p>
             <button
               type="button"
               className="button button--dark"

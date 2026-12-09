@@ -15,8 +15,14 @@ import { Reveal, SmartImage } from "../components/Motion";
 import { buildWhatsAppUrl } from "../hooks/useStore";
 import "./cart.css";
 
-// Отступ закреплённой панели заказа от верха окна: шапка 72px + воздух.
-const STICKY_TOP = 96;
+// Отступ закреплённой панели заказа от верха окна из CSS-переменной --sticky-top.
+function getStickyTop() {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(
+    "--sticky-top",
+  );
+  const parsed = Number.parseFloat(raw);
+  return Number.isFinite(parsed) ? parsed : 28;
+}
 
 export default function CartPage({
   lines,
@@ -54,7 +60,7 @@ export default function CartPage({
     if (!node) return undefined;
     const update = () =>
       setStickySummary(
-        node.offsetHeight + STICKY_TOP + 24 <= window.innerHeight,
+        node.offsetHeight + getStickyTop() + 24 <= window.innerHeight,
       );
     update();
     const observer = new ResizeObserver(update);

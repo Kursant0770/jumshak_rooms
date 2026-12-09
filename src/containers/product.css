@@ -32,7 +32,7 @@
 @media (min-width: 901px) {
   .product-page .product-view__panel--sticky {
     position: sticky;
-    top: 96px;
+    top: var(--sticky-top, 28px);
   }
 }
 

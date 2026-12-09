@@ -34,6 +34,10 @@ export function hasClearBadge(product) {
   return CLEAR_BADGES.has(String(product?.badge || "").trim().toLowerCase());
 }
 
+export function isNewProduct(product) {
+  return String(product?.badge || "").trim().toLowerCase() === "новинка";
+}
+
 function toList(value) {
   if (Array.isArray(value)) return value;
   if (value === null || value === undefined) return [];

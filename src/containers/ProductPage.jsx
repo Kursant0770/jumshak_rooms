@@ -29,8 +29,14 @@ import "./product.css";
 // с ними скрыт. Когда мерки подтвердят — поставить true.
 const SIZE_HINTS_CONFIRMED = false;
 
-// Отступ закреплённой колонки от верха окна: шапка 72px + воздух.
-const STICKY_TOP = 96;
+// Отступ закреплённой колонки от верха окна из CSS-переменной --sticky-top.
+function getStickyTop() {
+  const raw = getComputedStyle(document.documentElement).getPropertyValue(
+    "--sticky-top",
+  );
+  const parsed = Number.parseFloat(raw);
+  return Number.isFinite(parsed) ? parsed : 28;
+}
 
 const RELATED_LIMIT = 3;
 
@@ -158,7 +164,9 @@ function ProductView({
     const node = infoRef.current;
     if (!node) return undefined;
     const update = () =>
-      setStickyInfo(node.offsetHeight + STICKY_TOP + 24 <= window.innerHeight);
+      setStickyInfo(
+        node.offsetHeight + getStickyTop() + 24 <= window.innerHeight,
+      );
     update();
     const observer = new ResizeObserver(update);
     observer.observe(node);

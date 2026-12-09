@@ -87,15 +87,19 @@ export default function StoreLayout({
 }) {
   return (
     <>
-      <Header
-        cartCount={cartCount}
-        favoriteCount={favoriteCount}
-        brandInfo={brandInfo}
-      />
-      <main className="page-shell">
-        <Outlet />
-      </main>
-      <Footer brandInfo={brandInfo} />
+      <div className="store-shell">
+        <Header
+          cartCount={cartCount}
+          favoriteCount={favoriteCount}
+          brandInfo={brandInfo}
+        />
+        <div className="store-content">
+          <main className="page-shell">
+            <Outlet />
+          </main>
+          <Footer brandInfo={brandInfo} />
+        </div>
+      </div>
       <ScrollTopButton />
       <ToastBanner toast={toast} onDismiss={onDismissToast} />
     </>

@@ -8,6 +8,8 @@
   --muted: #6b6359; /* было #80786e (3,96:1), теперь ≥ 4,8:1 на paper и cream */
   --brown: #5b4636;
   --line: rgba(63, 50, 39, 0.13);
+  --sidebar-w: 232px;
+  --sticky-top: 28px;
   font-family: Manrope, Arial, sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -51,10 +53,156 @@ select {
   min-height: 60vh;
 }
 
-/* Header */
-.site-header {
-  height: 72px;
+.store-shell {
+  min-height: 100vh;
+}
+
+.store-content {
+  margin-left: var(--sidebar-w);
+  min-width: 0;
+}
+
+/* Desktop Sidebar */
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: var(--sidebar-w);
+  background: var(--paper);
+  border-right: 1px solid var(--line);
+  z-index: 20;
+  padding: 28px 22px 24px;
   display: flex;
+  flex-direction: column;
+  gap: 24px;
+  overflow-y: auto;
+}
+
+.sidebar__brand {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand--sidebar {
+  gap: 10px;
+}
+
+.brand--sidebar .brand__title {
+  font-family: "Playfair Display", serif;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+
+.sidebar__nav {
+  display: grid;
+  gap: 4px;
+}
+
+.sidebar__link {
+  display: flex;
+  align-items: center;
+  padding: 9px 10px;
+  margin-inline: -10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition:
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.sidebar__link:hover {
+  color: var(--ink);
+  background: rgba(91, 70, 54, 0.06);
+}
+
+.sidebar__link.active {
+  color: var(--ink);
+  background: var(--cream);
+  font-weight: 600;
+}
+
+.sidebar__quick {
+  display: grid;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.sidebar__pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--ink);
+  background: transparent;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.sidebar__pill:hover,
+.sidebar__pill.active {
+  background: var(--cream);
+  border-color: rgba(63, 50, 39, 0.24);
+}
+
+.sidebar__pill-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.sidebar__pill b {
+  font: 10px/1 "DM Mono", monospace;
+  background: var(--brown);
+  color: #fff;
+  border-radius: 999px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  animation: badgePop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar__footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+}
+
+.sidebar__social {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  transition: color 0.2s ease;
+}
+
+.sidebar__social:hover {
+  color: var(--ink);
+}
+
+/* Header (compact topbar for tablet & mobile <= 1200px) */
+.site-header {
+  height: 64px;
+  display: none;
   align-items: center;
   background: rgba(247, 244, 239, 0.94);
   backdrop-filter: blur(12px);
@@ -73,12 +221,10 @@ select {
   background: rgba(247, 244, 239, 0.98);
 }
 
-/* Навигация слева, логотип по центру, иконки справа. */
 .nav-wrap {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  grid-template-areas: "nav brand actions";
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 16px;
 }
 
@@ -206,7 +352,7 @@ select {
 }
 
 .menu-button {
-  display: none;
+  display: inline-grid;
 }
 
 /* Mobile Drawer */
@@ -230,25 +376,26 @@ select {
 .mobile-drawer {
   position: fixed;
   top: 0;
-  right: 0;
+  left: 0;
   bottom: 0;
-  width: min(360px, 88vw);
+  width: min(340px, 86vw);
   background: var(--paper);
+  border-right: 1px solid var(--line);
   z-index: 40;
   padding: 20px 24px 28px;
   display: flex;
   flex-direction: column;
   gap: 24px;
-  transform: translateX(102%);
+  transform: translateX(-102%);
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   overflow-y: auto;
 }
 
 /* Тень только у открытого меню: у закрытого она просвечивала
-   полосой по правому краю экрана. */
+   полосой по краю экрана. */
 .mobile-drawer.is-open {
   transform: translateX(0);
-  box-shadow: -20px 0 50px rgba(30, 22, 16, 0.16);
+  box-shadow: 20px 0 50px rgba(30, 22, 16, 0.16);
 }
 
 .mobile-drawer__head {
@@ -282,7 +429,7 @@ select {
   font: 500 22px/1.15 "Playfair Display", serif;
   color: var(--ink);
   opacity: 0;
-  transform: translateX(14px);
+  transform: translateX(-14px);
   transition:
     opacity 0.3s ease,
     transform 0.3s ease,
@@ -316,6 +463,12 @@ select {
   background: var(--cream);
   font-size: 12px;
   border-radius: 8px;
+}
+
+.mobile-pill.active {
+  border-color: var(--brown);
+  background: var(--paper);
+  font-weight: 600;
 }
 
 .mobile-pill b {
@@ -1142,7 +1295,7 @@ footer h2 {
 
 .toast-wrap {
   position: fixed;
-  left: 50%;
+  left: calc(50% + var(--sidebar-w) / 2);
   bottom: 22px;
   transform: translateX(-50%);
   z-index: 45;
@@ -1348,16 +1501,39 @@ footer h2 {
   }
 }
 
-/* Шапка на узких экранах с навигацией (821–1100 px):
-   логотип слева, навигация по центру, иконки справа. */
-@media (max-width: 1100px) {
-  .nav-wrap {
-    grid-template-columns: auto 1fr auto;
-    grid-template-areas: "brand nav actions";
+@media (max-width: 1200px) {
+  :root {
+    --sticky-top: 84px;
   }
 
-  .nav {
-    justify-self: center;
-    gap: 22px;
+  .sidebar {
+    display: none;
+  }
+
+  .store-content {
+    margin-left: 0;
+  }
+
+  .site-header {
+    display: flex;
+  }
+
+  .toast-wrap {
+    left: 50%;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --sticky-top: 80px;
+  }
+
+  .site-header {
+    height: 60px;
+  }
+
+  .mobile-drawer {
+    width: min(340px, 88vw);
+    padding: 16px 20px 24px;
   }
 }
