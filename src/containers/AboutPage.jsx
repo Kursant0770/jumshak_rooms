@@ -84,7 +84,7 @@ export default function AboutPage({ brandInfo }) {
 
         <div className="stats-strip">
           <Reveal className="stat-card" delay={40}>
-            <b>24,9 тыс.</b>
+            <b>25 тыс.</b>
             <span>подписчиков в Instagram</span>
           </Reveal>
           <Reveal className="stat-card" delay={110}>
