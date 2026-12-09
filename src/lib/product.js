@@ -25,13 +25,13 @@ export const STOCK_LABELS = {
   out: "Нет в наличии",
 };
 
-// Метка на фото — свободный текст из админки. Показываем только метки
-// с однозначным смыслом. «В наличии», «3 цвета», «Зима» и т. п. скрыты:
-// они могут расходиться с реальными остатками и вариантами товара.
-const CLEAR_BADGES = new Set(["новинка", "хит"]);
+// Показываем любой непустой бейдж из админки (с обрезкой пробелов по краям).
+export function getBadgeText(product) {
+  return String(product?.badge ?? "").trim();
+}
 
 export function hasClearBadge(product) {
-  return CLEAR_BADGES.has(String(product?.badge || "").trim().toLowerCase());
+  return getBadgeText(product).length > 0;
 }
 
 export function isNewProduct(product) {

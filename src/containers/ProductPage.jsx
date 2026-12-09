@@ -15,10 +15,10 @@ import VariantSelector from "../components/VariantSelector";
 import { buildWhatsAppUrl } from "../hooks/useStore";
 import {
   STOCK_LABELS,
+  getBadgeText,
   getDefaultSelection,
   getGallery,
   getStock,
-  hasClearBadge,
   productStatus,
   stockStatus,
 } from "../lib/product";
@@ -97,7 +97,8 @@ function ProductView({
       ? selection.size
       : null;
   const gallery = getGallery(product, colorId);
-  const soldOut = productStatus(product, lowStockThreshold) === "out";
+  const status = productStatus(product, lowStockThreshold);
+  const soldOut = status === "out";
   // У выбранного цвета есть хотя бы один доступный размер.
   const colorAvailable = product.sizes.some(
     (item) => getStock(product, colorId, item) !== 0,
@@ -178,7 +179,7 @@ function ProductView({
   }, []);
 
   const photos = gallery.length ? gallery : [product.image];
-  const showBadge = hasClearBadge(product);
+  const badgeText = getBadgeText(product);
   // Состав и характеристики — одним списком; пустые строки не выводим.
   const details = [
     ...(product.composition
@@ -268,8 +269,8 @@ function ProductView({
               </figure>
             ))}
           </div>
-          {showBadge && (
-            <span className="product-gallery__badge">{product.badge}</span>
+          {status === "in" && badgeText && (
+            <span className="product-gallery__badge">{badgeText}</span>
           )}
           {photos.length > 1 && (
             <p className="product-gallery__count" aria-hidden="true">

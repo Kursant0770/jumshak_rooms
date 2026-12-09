@@ -4,8 +4,8 @@ import { Link } from "react-router-dom";
 import { useSettings } from "../hooks/settingsContext";
 import {
   STOCK_LABELS,
+  getBadgeText,
   getDefaultSelection,
-  hasClearBadge,
   needsSelection,
   productStatus,
 } from "../lib/product";
@@ -44,6 +44,7 @@ export default function ProductCard({
     : getDefaultSelection(product).colorId;
   const status = productStatus(product, lowStockThreshold);
   const soldOut = status === "out";
+  const badgeText = getBadgeText(product);
 
   useEffect(
     () => () => {
@@ -104,9 +105,7 @@ export default function ProductCard({
             {STOCK_LABELS[status]}
           </span>
         ) : (
-          hasClearBadge(product) && (
-            <span className="product-badge">{product.badge}</span>
-          )
+          badgeText && <span className="product-badge">{badgeText}</span>
         )}
         <button
           type="button"
