@@ -79,9 +79,11 @@ export default function AppRouter() {
             element={
               <CatalogPage
                 products={store.products}
+                promo={store.promo}
                 onAdd={store.addToCart}
                 favorites={store.favorites}
                 onToggleFavorite={store.toggleFavorite}
+                onShowToast={store.showToast}
               />
             }
           />
