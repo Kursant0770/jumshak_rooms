@@ -1,232 +1,30 @@
 /*
- * Главная страница: спокойная, «журнальная» подача.
- * Все правила ограничены классом .home, чтобы каталог, карточка товара
- * и корзина выглядели как раньше.
+ * Главная страница в минималистичной витринной подаче (референс Meilinen).
+ * Все правила ограничены классом .home, чтобы каталог, карточка товара,
+ * избранное и корзина оставались без изменений.
  */
 
 .home {
   background: var(--paper);
 }
 
-.home .section {
-  padding: 104px 0;
+.home-catalog {
+  padding: 48px 0 96px;
 }
 
-/* ---------- Типографика ---------- */
-.home .eyebrow {
-  font: 600 11px/1.4 Manrope, Arial, sans-serif;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--brown);
-  margin: 0 0 20px;
-}
-
-.home .hero h1,
-.home .section-heading h2,
-.home .story h2,
-.home .delivery h2 {
-  font: 500 clamp(32px, 3.6vw, 48px) / 1.08 "Playfair Display", serif;
-  letter-spacing: -0.02em;
-}
-
-.home .hero h1 i,
-.home .section-heading h2 i,
-.home .story h2 i,
-.home .delivery h2 i {
-  font-weight: 500;
-}
-
-/* Кнопки и ссылки: прямые углы, спокойный регистр */
-.home .button {
-  border-radius: 0;
-  min-height: 52px;
-  padding: 0 28px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.home .button:hover {
-  transform: none;
-  box-shadow: none;
-}
-
-.home .button--dark:hover {
-  background: var(--brown);
-}
-
-.home .text-link,
-.home .all-products {
-  font: 600 12px Manrope, Arial, sans-serif;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-/* ---------- Первый экран ---------- */
-.home .hero {
-  background: var(--paper);
-  padding: 72px 0 104px;
-}
-
-.home .hero-grid {
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  gap: clamp(40px, 6vw, 96px);
-  align-items: end;
-}
-
-.home .hero-copy {
-  padding: 0 0 8px;
-}
-
-.home .hero h1 {
-  font-size: clamp(40px, 4.4vw, 64px);
-  line-height: 1.06;
-  max-width: 11ch;
-}
-
-.home .hero-description {
-  max-width: 420px;
-  margin: 28px 0 40px;
-  font-size: 15px;
-  line-height: 1.7;
-  color: var(--muted);
-}
-
-.home .hero-buttons {
-  gap: 28px;
-}
-
-.home .hero-notes {
-  margin-top: 64px;
-  gap: 12px 20px;
-  font: 500 11px Manrope, Arial, sans-serif;
-  letter-spacing: 0.14em;
-  color: var(--muted);
-}
-
-.home .hero-notes span + span {
-  padding-left: 20px;
-}
-
-.home .hero-media {
+.home-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
-  gap: 20px;
-  align-items: end;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 64px 36px;
+  align-items: start;
 }
 
-.home .hero-media--single {
-  grid-template-columns: minmax(0, 1fr);
-  max-width: 480px;
-  width: 100%;
-  justify-self: end;
-}
-
-.home .hero-photo {
-  margin: 0;
-  min-width: 0;
-}
-
-/* Фото товаров сняты в пропорции 3:4 — не обрезаем их. */
-.home .hero-photo > a,
-.home .hero-placeholder {
-  display: block;
-  aspect-ratio: 3 / 4;
-  overflow: hidden;
-  background: var(--cream);
-}
-
-.home .hero-photo img,
-.home .hero-photo .smart-image-fallback {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-  transition:
-    opacity 0.5s ease,
-    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.home .hero-photo > a:hover img {
-  transform: scale(1.025);
-}
-
-.home .hero-photo--second {
-  margin-bottom: 72px;
-}
-
-.home .hero-photo figcaption {
-  margin-top: 12px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.home .hero-placeholder {
-  display: grid;
-  place-items: center;
-}
-
-.home .hero-placeholder span {
-  font: italic 500 22px "Playfair Display", serif;
-  color: var(--brown);
-}
-
-/* ---------- Подборка товаров ---------- */
-.home .section-heading {
-  margin-bottom: 40px;
-}
-
-.home .section-summary {
-  max-width: 320px;
-  font-size: 14px;
-  line-height: 1.7;
-}
-
-.home .catalog-toolbar {
-  padding-top: 8px;
-  margin-bottom: 32px;
-}
-
-.home .filters {
-  gap: 14px;
-}
-
-.home .filter,
-.home .sort-button {
-  border-radius: 0;
-  flex-shrink: 0; /* min-width иначе позволяет сжать вкладку уже текста */
-  min-width: 44px;
-  padding: 10px 6px;
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  border-bottom: 1px solid transparent;
-}
-
-.home .filter:hover,
-.home .sort-button:hover,
-.home .filter--active,
-.home .filter--active:hover {
-  background: transparent;
-  color: var(--ink);
-}
-
-.home .filter--active {
-  border-bottom-color: var(--ink);
-}
-
-.home .product-grid,
-.home .product-grid--featured {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 48px 24px;
-}
-
+/* Фото товаров сняты в пропорции 3:4 — показываем крупно, без скруглений и теней. */
 .home .product-card .product-image {
   aspect-ratio: 3 / 4;
   border-radius: 0;
   box-shadow: none;
+  background: var(--cream);
 }
 
 .home .product-image img {
@@ -234,285 +32,107 @@
 }
 
 .home .product-info {
-  padding: 16px 0 0;
+  padding: 14px 0 0;
 }
 
-.home .product-info p {
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin: 0 0 8px;
+/* На главной оставляем только название и цену под ним. */
+.home .product-info > p,
+.home .product-card__colors {
+  display: none;
 }
 
 .home .product-info h3 {
-  font: 500 15px/1.35 Manrope, Arial, sans-serif;
-  margin: 0 0 6px;
+  font: 500 14px/1.4 Manrope, Arial, sans-serif;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+  margin: 0 0 4px;
 }
 
 .home .product-info h3 a:hover {
   color: var(--brown);
 }
 
+.home .product-price-line {
+  gap: 8px;
+}
+
 .home .product-info b {
-  font-size: 14px;
-  font-weight: 600;
+  font: 400 13px/1.4 Manrope, Arial, sans-serif;
+  color: var(--muted);
 }
 
 .home .product-info del {
   font-size: 12px;
 }
 
-.home .all-products {
-  margin-top: 56px;
+/* Сдержанная ссылка перехода в полный каталог */
+.home-more {
+  margin-top: 64px;
+  display: flex;
+  justify-content: center;
 }
 
-/* ---------- Промо ---------- */
-.home .promo {
-  background: var(--cream);
-  color: var(--ink);
-  padding: 80px 0;
-}
-
-.home .promo .eyebrow {
-  color: var(--brown);
-}
-
-.home .promo h2 {
-  font: 500 clamp(28px, 3vw, 40px) / 1.12 "Playfair Display", serif;
-  letter-spacing: -0.02em;
-}
-
-.home .promo p:not(.eyebrow) {
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.home .promo-code {
-  min-width: 220px;
-  min-height: 52px;
-  padding: 0 22px;
-  border: 1px solid var(--ink);
-  border-radius: 0;
-  background: transparent;
-  color: var(--ink);
-  font: 500 13px "DM Mono", monospace;
-  letter-spacing: 0.08em;
-}
-
-.home .promo-code:hover {
-  transform: none;
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.home .promo-code--copied,
-.home .promo-code--copied:hover {
-  background: #dfe8d6;
-  border-color: #3a4f34;
-  color: #3a4f34;
-}
-
-/* ---------- О бренде ---------- */
-.home .story {
-  background: var(--paper);
-}
-
-.home .story-grid {
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: clamp(40px, 7vw, 112px);
-}
-
-.home .story-image {
-  aspect-ratio: auto;
-}
-
-.home .story-image img,
-.home .story-image .smart-image-fallback {
-  aspect-ratio: 3 / 4;
-  height: auto;
-  border-radius: 0;
-  filter: none;
-}
-
-.home .story-image span {
-  position: static;
-  display: block;
-  margin-top: 14px;
-  padding: 0;
-  background: none;
-  box-shadow: none;
-  transform: none;
-  font: 500 11px Manrope, Arial, sans-serif;
+.home-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 4px;
+  font: 500 12px/1 Manrope, Arial, sans-serif;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--ink);
+  border-bottom: 1px solid var(--ink);
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    opacity 0.2s ease;
 }
 
-.home .story-copy > p:not(.eyebrow) {
-  font-size: 15px;
-  color: var(--muted);
-  margin: 28px 0;
-}
-
-.home .checks {
-  font-size: 13px;
-  gap: 12px;
-}
-
-.home .story-more {
-  margin-top: 36px;
-}
-
-/* ---------- Доставка ---------- */
-.home .delivery {
-  padding-bottom: 112px;
-}
-
-.home .delivery-heading p {
-  font-size: 14px;
-}
-
-.home .delivery-cards svg {
-  stroke-width: 1.2;
-}
-
-.home .delivery-cards span {
-  font-size: 13px;
-}
-
-.home .delivery-message a {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.home-all:hover {
+  opacity: 0.65;
 }
 
 /* ---------- Планшет ---------- */
-@media (max-width: 900px) {
-  .home .hero-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 48px;
+@media (max-width: 1200px) {
+  .home-catalog {
+    padding: 36px 0 76px;
   }
 
-  .home .hero h1 {
-    max-width: 14ch;
+  .home-grid {
+    gap: 48px 24px;
   }
 
-  .home .hero-media {
-    max-width: 600px;
-  }
-
-  .home .story-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 40px;
-  }
-  /* Вкладки категорий переносятся на новую строку, а не уходят за край:
-     на телефоне и планшете сразу видны все категории. */
-  .home .filters {
-    flex-wrap: wrap;
-    overflow-x: visible;
-    gap: 0 14px;
+  .home-more {
+    margin-top: 52px;
   }
 }
 
-/* ---------- Телефон ---------- */
+/* ---------- Телефон (2 колонки, крупные фото без обрезки) ---------- */
 @media (max-width: 760px) {
-  .home .section {
-    padding: 72px 0;
+  .home-catalog {
+    padding: 20px 0 60px;
   }
 
-  .home .hero {
-    padding: 32px 0 64px;
-  }
-
-  .home .hero h1 {
-    font-size: clamp(34px, 9.6vw, 44px);
-  }
-
-  .home .hero-description {
-    margin: 20px 0 28px;
-  }
-
-  .home .hero-notes {
-    margin-top: 36px;
-  }
-
-  .home .hero-notes span + span {
-    border-left: 0;
-    padding-left: 0;
-  }
-
-  .home .hero-media {
-    gap: 12px;
-  }
-
-  .home .hero-photo--second {
-    margin-bottom: 44px;
-  }
-
-  .home .hero-photo figcaption {
-    font-size: 12px;
-  }
-
-  .home .section-heading h2,
-  .home .story h2,
-  .home .delivery h2 {
-    font-size: clamp(30px, 8.4vw, 36px);
-  }
-
-  /* Три карточки — горизонтальная лента вместо «сироты» в сетке 2×2. */
-  .home .product-grid--featured {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 68%;
-    gap: 12px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    margin-inline: -16px;
-    padding: 0 16px 4px;
-    scroll-padding-inline: 16px;
-    scrollbar-width: none;
-  }
-
-  .home .product-grid--featured::-webkit-scrollbar {
-    display: none;
-  }
-
-  .home .product-grid--featured .product-card {
-    scroll-snap-align: start;
-  }
-
-  .home .product-grid--featured .product-card:nth-child(3) {
-    grid-column: auto;
-  }
-
-  .home .product-grid--featured .product-card:nth-child(3) .product-image {
-    aspect-ratio: 3 / 4;
-  }
-
-  .home .product-grid:not(.product-grid--featured) {
+  .home-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 32px 12px;
   }
 
-  .home .all-products {
+  .home .product-info {
+    padding-top: 10px;
+  }
+
+  .home .product-info h3 {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .home .product-info b {
+    font-size: 12.5px;
+  }
+
+  .home-more {
     margin-top: 40px;
-  }
-
-  .home .promo {
-    padding: 64px 0;
-  }
-
-  .home .promo-code {
-    width: 100%;
-  }
-
-  .home .story-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 36px;
-  }
-
-  .home .delivery {
-    padding-bottom: 72px;
   }
 }
