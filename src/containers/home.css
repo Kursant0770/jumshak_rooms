@@ -25,6 +25,34 @@
   display: block;
 }
 
+.home-hero__title {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  align-items: baseline;
+  gap: 0.4em 1.4em;
+  padding: 24px 24px 22vh;
+  text-align: center;
+  color: #fff;
+  font: 400 clamp(26px, 4.2vw, 56px) / 1.1 Manrope, Arial, sans-serif;
+  text-shadow: 0 2px 24px rgba(18, 14, 11, 0.36);
+  pointer-events: none;
+}
+
+.home-hero__name {
+  letter-spacing: 0.56em;
+  margin-right: -0.56em;
+}
+
+.home-hero__rooms {
+  letter-spacing: 0.24em;
+  margin-right: -0.24em;
+}
+
 /* Мягкое затемнение по левому и верхнему краю, чтобы белая навигация
    всегда читалась поверх любого участка фотографии. */
 .home-hero::after {
@@ -48,5 +76,19 @@
       rgba(22, 18, 15, 0.1) 18%,
       rgba(22, 18, 15, 0) 36%
     );
+  }
+}
+
+@media (max-width: 760px) {
+  .home-hero__title {
+    align-content: start;
+    font-size: clamp(22px, 6.4vw, 32px);
+    gap: 0.35em 0.9em;
+    padding: 17vh 20px 24px;
+  }
+
+  .home-hero__name {
+    letter-spacing: 0.42em;
+    margin-right: -0.42em;
   }
 }

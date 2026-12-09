@@ -24,6 +24,10 @@ export default function HomePage() {
           alt="jumshak.rooms"
           fetchPriority="high"
         />
+        <span className="home-hero__title" aria-hidden="true">
+          <span className="home-hero__name">JUMSHAK</span>
+          <span className="home-hero__rooms">ROOMS</span>
+        </span>
       </Link>
     </div>
   );
