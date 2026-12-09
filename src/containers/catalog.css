@@ -396,6 +396,26 @@
     padding-top: 28px;
   }
 
+  .catalog-page .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 0 18px;
+    margin-inline: -16px;
+    padding: 0 28px 2px 16px;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent 100%);
+    -webkit-mask-image: linear-gradient(
+      90deg,
+      #000 calc(100% - 28px),
+      transparent 100%
+    );
+  }
+
+  .catalog-page .filters::-webkit-scrollbar {
+    display: none;
+  }
+
   .catalog-page .catalog-controls {
     flex-wrap: wrap;
     justify-content: space-between;
