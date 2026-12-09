@@ -36,7 +36,7 @@ export default function ContactsPage({ brandInfo, onShowToast }) {
       // Игнорируем ограничения буфера обмена, если они есть.
     }
     setCopied(true);
-    onShowToast?.("Текст сообщения скопирован для Директа");
+    onShowToast?.("Текст сообщения скопирован");
     setTimeout(() => setCopied(false), 2000);
   };
 
@@ -56,7 +56,7 @@ export default function ContactsPage({ brandInfo, onShowToast }) {
           </Reveal>
           <Reveal delay={100}>
             <p className="subpage-mast__lead">
-              Мы на связи в Instagram Direct и Threads. Поможем с замерами,
+              Мы на связи в WhatsApp и Instagram Direct. Поможем с замерами,
               подскажем по оттенкам и оформим доставку.
             </p>
           </Reveal>
@@ -133,8 +133,7 @@ export default function ContactsPage({ brandInfo, onShowToast }) {
             <p className="eyebrow">быстрое обращение</p>
             <h2>Соберём сообщение за вас</h2>
             <p className="contact-composer__hint">
-              Напишите вопрос ниже — можно сразу скопировать готовый текст и
-              вставить в Instagram Direct.
+              Напишите вопрос ниже — откроется WhatsApp с готовым сообщением.
             </p>
             <form onSubmit={copyMessage} className="contact-form">
               <label>
@@ -164,25 +163,26 @@ export default function ContactsPage({ brandInfo, onShowToast }) {
                 />
               </label>
               <div className="contact-form__actions">
-                <button type="submit" className="button button--dark">
-                  {copied ? (
-                    <>
-                      Скопировано <Check size={16} />
-                    </>
-                  ) : (
-                    <>
-                      Скопировать текст <Copy size={16} />
-                    </>
-                  )}
-                </button>
                 <a
-                  className="text-link"
+                  className="button button--dark"
                   href={waHref || brandInfo.instagramUrl}
                   target="_blank"
                   rel="noreferrer"
                 >
-                  {waHref ? "Открыть WhatsApp" : "Открыть Директ"} <span aria-hidden="true"><ArrowUpRight size={14} className="text-link__arrow-up-right" /></span>
+                  {waHref ? "Написать в WhatsApp" : "Открыть Директ"}{" "}
+                  <ArrowUpRight size={16} />
                 </a>
+                <button type="submit" className="text-link">
+                  {copied ? (
+                    <>
+                      Скопировано <Check size={14} />
+                    </>
+                  ) : (
+                    <>
+                      Скопировать текст <Copy size={14} />
+                    </>
+                  )}
+                </button>
               </div>
             </form>
           </Reveal>

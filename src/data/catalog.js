@@ -198,9 +198,9 @@ export const initialBrandInfo = {
   instagramHandle: "@jumshak.rooms",
   instagramUrl: "https://www.instagram.com/jumshak.rooms/",
   threadsUrl: "https://www.threads.com/@jumshak.rooms",
-  whatsappNumber: "",
+  whatsappNumber: "+996 506 525 506",
   city: "Бишкек, Кыргызстан",
-  note: "Онлайн-магазин. Для заказа пишите в Instagram Direct или привяжите WhatsApp в админке.",
+  note: "Онлайн-магазин. Для заказа пишите в WhatsApp или Instagram Direct.",
 };
 
 // Настройки магазина, которые меняются в админке.

@@ -107,9 +107,16 @@ function selectionText(product, colorId, size) {
 export function useStore() {
   const [products, setProducts] = useState(loadProducts);
   const [promo, setPromo] = useState(() => load(PROMO_KEY, initialPromo));
-  const [brandInfo, setBrandInfo] = useState(() =>
-    load(BRAND_KEY, initialBrandInfo),
-  );
+  const [brandInfo, setBrandInfo] = useState(() => {
+    const saved = load(BRAND_KEY, initialBrandInfo);
+    return {
+      ...initialBrandInfo,
+      ...saved,
+      whatsappNumber:
+        String(saved?.whatsappNumber || "").trim() ||
+        initialBrandInfo.whatsappNumber,
+    };
+  });
   const [settings, setSettingsState] = useState(loadSettings);
   // Корзина хранит только ссылки { productId, colorId, size, quantity }.
   // Название, цена и фото берутся из каталога при показе (см. cartLines).

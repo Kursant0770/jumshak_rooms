@@ -381,9 +381,31 @@ export default function CartPage({
               </small>
             )}
 
+            <a
+              className="button button--dark"
+              href={
+                orderLines.length > 0
+                  ? whatsappHref ||
+                    brandInfo?.instagramUrl ||
+                    "https://www.instagram.com/jumshak.rooms/"
+                  : undefined
+              }
+              target="_blank"
+              rel="noreferrer"
+              aria-disabled={orderLines.length === 0 || undefined}
+              onClick={(event) => {
+                if (orderLines.length === 0) event.preventDefault();
+              }}
+            >
+              {whatsappHref
+                ? "Оформить в WhatsApp"
+                : "Открыть Instagram Direct"}{" "}
+              <ArrowUpRight size={16} />
+            </a>
+
             <button
               type="button"
-              className="button button--dark"
+              className="button summary-secondary-btn"
               onClick={copyOrder}
               disabled={orderLines.length === 0}
             >
@@ -407,22 +429,6 @@ export default function CartPage({
                 onFocus={(event) => event.target.select()}
               />
             )}
-
-            <a
-              className="button summary-secondary-btn"
-              href={
-                whatsappHref ||
-                brandInfo?.instagramUrl ||
-                "https://www.instagram.com/jumshak.rooms/"
-              }
-              target="_blank"
-              rel="noreferrer"
-            >
-              {whatsappHref
-                ? "Отправить в WhatsApp"
-                : "Открыть Instagram Direct"}{" "}
-              <ArrowUpRight size={16} />
-            </a>
 
             <button
               type="button"
