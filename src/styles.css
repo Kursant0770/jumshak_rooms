@@ -1600,6 +1600,13 @@ footer h2 {
     min-height: 44px;
   }
 
+  /* Предотвращаем автоматический зум в iOS Safari при фокусе на полях ввода (< 16px) */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+
   .search-box input,
   .promo-apply input,
   .promo-apply button,
@@ -1607,6 +1614,14 @@ footer h2 {
   .contact-form input,
   .contact-form textarea {
     min-height: 44px;
+  }
+
+  .search-box input,
+  .promo-apply input,
+  .checkout-note input,
+  .contact-form input,
+  .contact-form textarea {
+    font-size: 16px;
   }
 
   /* Отдельные текстовые ссылки: зона нажатия растёт вверх и вниз

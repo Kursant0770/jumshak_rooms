@@ -440,3 +440,10 @@
     font-size: 13px;
   }
 }
+
+@media (max-width: 900px) {
+  .catalog-page .search-box input,
+  .catalog-page .price-range input {
+    font-size: 16px;
+  }
+}
