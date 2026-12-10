@@ -66,6 +66,13 @@ select {
   margin-left: 0;
 }
 
+.store-shell--home .site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+
 .store-shell--home footer {
   padding-left: var(--sidebar-w);
 }
