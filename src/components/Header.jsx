@@ -142,8 +142,10 @@ export default function Header({ cartCount, favoriteCount, brandInfo }) {
       >
         <div className="sidebar__brand">
           <Link className="brand brand--sidebar" to="/" onClick={() => close(false)}>
-            {!overlayHome && <img src={logoImage} alt="Jumshak rooms" />}
-            <span className="brand__title">JUMSHAK ROOMS</span>
+            <span className="brand__emblem">
+              <span className="brand__emblem-name">JUMSHAK</span>
+              <span className="brand__emblem-rooms">rooms</span>
+            </span>
           </Link>
         </div>
 
@@ -247,17 +249,16 @@ export default function Header({ cartCount, favoriteCount, brandInfo }) {
           >
             {open ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
           </button>
-          {overlayHome ? (
-            <Link
-              className="brand brand--overlay"
-              to="/"
-              onClick={() => close(false)}
-            >
-              JUMSHAK ROOMS
-            </Link>
-          ) : (
-            <Logo onClick={() => close(false)} />
-          )}
+          <Link
+            className={overlayHome ? "brand brand--overlay" : "brand brand--topbar"}
+            to="/"
+            onClick={() => close(false)}
+          >
+            <span className="brand__emblem">
+              <span className="brand__emblem-name">JUMSHAK</span>
+              <span className="brand__emblem-rooms">rooms</span>
+            </span>
+          </Link>
           <div className="header-actions">
             <Link
               to="/favorites"

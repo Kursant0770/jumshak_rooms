@@ -1,10 +1,10 @@
 /*
- * Главная страница: только полноэкранное фото (100vh) без отвлекающих
- * элементов и футер ниже. Все правила ограничены классом .home.
+ * Главная страница: светлый текстурный фон с эмблемой-бабочкой и надписью
+ * J U M S H A K / rooms под ней, ниже — акция недели и футер.
  */
 
 .home {
-  background: var(--ink);
+  background: var(--paper);
 }
 
 .home-hero {
@@ -14,14 +14,14 @@
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background: var(--cream);
+  background: var(--paper);
 }
 
 .home-hero__photo {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 22%;
+  object-position: center center;
   display: block;
 }
 
@@ -30,42 +30,27 @@
   inset: 0;
   z-index: 1;
   display: flex;
-  flex-wrap: wrap;
-  align-content: center;
-  justify-content: center;
-  align-items: baseline;
-  gap: 0.4em 1.4em;
-  padding: 24px 24px 22vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 24px 24px 18vh;
   text-align: center;
-  color: #fff;
-  font: 400 clamp(26px, 4.2vw, 56px) / 1.1 Manrope, Arial, sans-serif;
-  text-shadow: 0 2px 24px rgba(18, 14, 11, 0.36);
+  color: var(--ink);
   pointer-events: none;
 }
 
 .home-hero__name {
+  font: 400 clamp(16px, 1.8vw, 22px) / 1.2 Manrope, Arial, sans-serif;
   letter-spacing: 0.56em;
   margin-right: -0.56em;
 }
 
 .home-hero__rooms {
+  margin-top: 8px;
+  font: 400 clamp(10px, 0.95vw, 12px) / 1.2 Manrope, Arial, sans-serif;
   letter-spacing: 0.24em;
   margin-right: -0.24em;
-}
-
-/* Мягкое затемнение по левому и верхнему краю, чтобы белая навигация
-   всегда читалась поверх любого участка фотографии. */
-.home-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    rgba(22, 18, 15, 0.34) 0%,
-    rgba(22, 18, 15, 0.12) 26%,
-    rgba(22, 18, 15, 0) 48%
-  );
-  pointer-events: none;
+  color: var(--muted);
 }
 
 .home .promo {
@@ -76,27 +61,22 @@
   .home .promo {
     padding-left: 0;
   }
-
-  .home-hero::after {
-    background: linear-gradient(
-      180deg,
-      rgba(22, 18, 15, 0.34) 0%,
-      rgba(22, 18, 15, 0.1) 18%,
-      rgba(22, 18, 15, 0) 36%
-    );
-  }
 }
 
 @media (max-width: 760px) {
   .home-hero__title {
-    align-content: start;
-    font-size: clamp(22px, 6.4vw, 32px);
-    gap: 0.35em 0.9em;
-    padding: 17vh 20px 24px;
+    justify-content: center;
+    padding: 25vh 20px 24px;
   }
 
   .home-hero__name {
-    letter-spacing: 0.42em;
-    margin-right: -0.42em;
+    font-size: 16px;
+    letter-spacing: 0.44em;
+    margin-right: -0.44em;
+  }
+
+  .home-hero__rooms {
+    font-size: 10.5px;
+    margin-top: 6px;
   }
 }
