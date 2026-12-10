@@ -1106,6 +1106,15 @@ textarea {
 }
 
 @media (max-width: 900px) {
+  .modal-layer {
+    align-items: start;
+    padding: 12px;
+    backdrop-filter: none;
+    background: rgba(36, 28, 22, 0.56);
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
   .admin-page input,
   .admin-page select,
   .admin-page .button,

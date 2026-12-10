@@ -290,14 +290,21 @@ export default function Admin({
     setEditing(toForm(product));
   };
 
+  const isModalOpen = Boolean(editing);
+
   useEffect(() => {
-    if (!editing) return undefined;
+    if (!isModalOpen) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKeyDown = (event) => {
       if (event.key === "Escape") setEditing(null);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [editing]);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isModalOpen]);
 
   const showNotice = (text) => {
     setNotice(text);
