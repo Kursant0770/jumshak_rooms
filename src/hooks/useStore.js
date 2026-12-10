@@ -87,6 +87,39 @@ function loadProducts() {
     .map((item) => normalizeProduct(migrateImages(item)));
 }
 
+function loadPromo() {
+  const saved = load(PROMO_KEY, initialPromo);
+  const codes = Array.isArray(saved.codes)
+    ? saved.codes
+        .filter((item) => item && String(item.code || "").trim())
+        .map((item, index) => ({
+          id: String(item.id || `promo-${index + 1}`),
+          code: String(item.code).trim().toUpperCase(),
+          discountPercent: Math.min(
+            90,
+            Math.max(1, Math.round(Number(item.discountPercent) || 10)),
+          ),
+          scope: item.scope === "all" ? "all" : "second",
+          active: item.active !== false,
+        }))
+    : saved.code
+      ? [
+          {
+            id: "default-promo",
+            code: String(saved.code).trim().toUpperCase(),
+            discountPercent: 10,
+            scope: "second",
+            active: saved.active !== false,
+          },
+        ]
+      : initialPromo.codes;
+  return {
+    ...initialPromo,
+    ...saved,
+    codes,
+  };
+}
+
 function loadSettings() {
   return { ...initialSettings, ...load(SETTINGS_KEY, initialSettings) };
 }
@@ -106,7 +139,7 @@ function selectionText(product, colorId, size) {
 
 export function useStore() {
   const [products, setProducts] = useState(loadProducts);
-  const [promo, setPromo] = useState(() => load(PROMO_KEY, initialPromo));
+  const [promo, setPromo] = useState(loadPromo);
   const [brandInfo, setBrandInfo] = useState(() => {
     const saved = load(BRAND_KEY, initialBrandInfo);
     return {
@@ -316,6 +349,30 @@ export function useStore() {
     );
   };
 
+  const resetCatalog = () =>
+    persistProducts(initialProducts.map(normalizeProduct));
+
+  const importBackup = (data) => {
+    if (!data || typeof data !== "object") {
+      return { ok: false, message: "Неверный формат файла резервной копии." };
+    }
+    if (Array.isArray(data.products)) {
+      const normalized = data.products.map(normalizeProduct);
+      const res = persistProducts(normalized);
+      if (!res.ok) return res;
+    }
+    if (data.promo && typeof data.promo === "object") {
+      setPromo({ ...initialPromo, ...data.promo });
+    }
+    if (data.brandInfo && typeof data.brandInfo === "object") {
+      setBrandInfo({ ...initialBrandInfo, ...data.brandInfo });
+    }
+    if (data.settings && typeof data.settings === "object") {
+      setSettings(data.settings);
+    }
+    return { ok: true };
+  };
+
   return {
     products,
     promo,
@@ -337,6 +394,8 @@ export function useStore() {
     saveProduct,
     removeProduct: (id) =>
       persistProducts(products.filter((item) => item.id !== id)),
+    resetCatalog,
+    importBackup,
     addToCart,
     updateQuantity,
     removeFromCart: (key) =>

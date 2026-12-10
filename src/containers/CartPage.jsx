@@ -80,16 +80,47 @@ export default function CartPage({
   );
   const hasProblems = lines.some((line) => line.status !== "ok");
 
+  const promoCodes = useMemo(() => {
+    if (Array.isArray(promo?.codes) && promo.codes.length) return promo.codes;
+    if (promo?.code) {
+      return [
+        {
+          id: "default",
+          code: promo.code,
+          discountPercent: 10,
+          scope: "second",
+          active: promo.active !== false,
+        },
+      ];
+    }
+    return [];
+  }, [promo]);
+
+  const hasAnyActivePromo = promoCodes.some((item) => item.active);
+
+  const matchedPromo = useMemo(() => {
+    if (!appliedCode) return null;
+    const upper = appliedCode.toUpperCase();
+    return (
+      promoCodes.find(
+        (item) => item.active && item.code.toUpperCase() === upper,
+      ) || null
+    );
+  }, [appliedCode, promoCodes]);
+
   const discount = useMemo(() => {
-    if (!appliedCode || !promo?.active) return 0;
-    if (appliedCode.toUpperCase() !== promo.code.toUpperCase()) return 0;
+    if (!matchedPromo) return 0;
+    const rate = Math.min(90, Math.max(1, Number(matchedPromo.discountPercent) || 10)) / 100;
+    if (matchedPromo.scope === "all") {
+      return Math.round(total * rate);
+    }
     if (count < 2) return 0;
     const expandedPrices = orderLines.flatMap((line) =>
       Array.from({ length: line.effectiveQuantity }, () => line.price),
     );
     const minPrice = Math.min(...expandedPrices);
-    return Math.round(minPrice * 0.1);
-  }, [appliedCode, orderLines, count, promo]);
+    return Math.round(minPrice * rate);
+  }, [matchedPromo, orderLines, count, total]);
 
   const finalTotal = Math.max(0, total - discount);
 
@@ -97,8 +128,11 @@ export default function CartPage({
     event.preventDefault();
     const cleaned = promoInput.trim().toUpperCase();
     if (!cleaned) return;
-    if (promo?.active && cleaned === promo.code.toUpperCase()) {
-      setAppliedCode(promo.code);
+    const found = promoCodes.find(
+      (item) => item.active && item.code.toUpperCase() === cleaned,
+    );
+    if (found) {
+      setAppliedCode(found.code);
       setPromoError("");
     } else {
       setAppliedCode("");
@@ -330,7 +364,7 @@ export default function CartPage({
               Отправка заказов — только после полной оплаты.
             </p>
 
-            {promo?.active && (
+            {hasAnyActivePromo && (
               <form className="promo-apply" onSubmit={applyPromo}>
                 <div className="promo-apply__row">
                   <Tag size={14} />
@@ -351,14 +385,14 @@ export default function CartPage({
                     {promoError}
                   </small>
                 )}
-                {appliedCode && count < 2 && (
+                {matchedPromo && matchedPromo.scope !== "all" && count < 2 && (
                   <small className="promo-msg">
-                    Добавьте ещё одну вещь для скидки −10% на вторую.
+                    Добавьте ещё одну вещь для скидки −{matchedPromo.discountPercent}% на вторую.
                   </small>
                 )}
-                {appliedCode && discount > 0 && (
+                {matchedPromo && discount > 0 && (
                   <small className="promo-msg promo-msg--ok">
-                    <Check size={12} /> Скидка по промокоду учтена
+                    <Check size={12} /> Скидка −{matchedPromo.discountPercent}% по промокоду учтена
                   </small>
                 )}
               </form>
