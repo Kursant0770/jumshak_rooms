@@ -37,6 +37,265 @@ const CATEGORIES = [
   "Аксессуары",
 ];
 
+const BRAND_SWATCHES = [
+  { name: "Молочный", hex: "#f5f0e8" },
+  { name: "Слоновая кость", hex: "#ebe2d3" },
+  { name: "Бежевый", hex: "#d9c8b4" },
+  { name: "Песочный", hex: "#c8b094" },
+  { name: "Кэмел", hex: "#b48a64" },
+  { name: "Тауп", hex: "#8f7e70" },
+  { name: "Какао", hex: "#6e5646" },
+  { name: "Шоколад", hex: "#4a3529" },
+  { name: "Серый", hex: "#9e9a95" },
+  { name: "Графит", hex: "#4b4a48" },
+  { name: "Чёрный", hex: "#24211f" },
+  { name: "Пудра", hex: "#e3c5c0" },
+  { name: "Бордо", hex: "#6e2c32" },
+  { name: "Олива", hex: "#6d7355" },
+  { name: "Деним", hex: "#5c7185" },
+  { name: "Небесный", hex: "#b6c7d6" },
+];
+
+const normalizeHex = (value) => {
+  const clean = String(value || "").trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(clean)) return clean.toLowerCase();
+  return "#d9cfc2";
+};
+
+const hexToHsv = (hex) => {
+  const clean = normalizeHex(hex).slice(1);
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const d = max - min;
+  let h = 0;
+  if (d !== 0) {
+    if (max === r) h = ((g - b) / d) % 6;
+    else if (max === g) h = (b - r) / d + 2;
+    else h = (r - g) / d + 4;
+    h = Math.round(h * 60);
+    if (h < 0) h += 360;
+  }
+  const s = max === 0 ? 0 : Math.round((d / max) * 100);
+  const v = Math.round(max * 100);
+  return { h, s, v };
+};
+
+const hsvToHex = ({ h, s, v }) => {
+  const sat = Math.max(0, Math.min(100, s)) / 100;
+  const val = Math.max(0, Math.min(100, v)) / 100;
+  const c = val * sat;
+  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = val - c;
+  let r;
+  let g;
+  let b;
+  if (h < 60) [r, g, b] = [c, x, 0];
+  else if (h < 120) [r, g, b] = [x, c, 0];
+  else if (h < 180) [r, g, b] = [0, c, x];
+  else if (h < 240) [r, g, b] = [0, x, c];
+  else if (h < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+  const toHex = (n) =>
+    Math.round((n + m) * 255)
+      .toString(16)
+      .padStart(2, "0");
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+};
+
+function AdminColorPicker({ value, onChange, ariaLabelledBy }) {
+  const currentHex = normalizeHex(value);
+  const [open, setOpen] = useState(false);
+  const [hsv, setHsv] = useState(() => hexToHsv(currentHex));
+  const [hexInput, setHexInput] = useState(null);
+  const rootRef = useRef(null);
+  const svRef = useRef(null);
+  const hueRef = useRef(null);
+  const displayedHex = hexInput !== null ? hexInput : currentHex;
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointerDown = (event) => {
+      if (rootRef.current && !rootRef.current.contains(event.target)) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        setOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, [open]);
+
+  const applyHsv = (next) => {
+    setHsv(next);
+    setHexInput(null);
+    onChange(hsvToHex(next));
+  };
+
+  const updateSvFromPointer = (clientX, clientY) => {
+    const rect = svRef.current?.getBoundingClientRect();
+    if (!rect || !rect.width || !rect.height) return;
+    const s = Math.round(
+      Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * 100,
+    );
+    const v = Math.round(
+      (1 - Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))) * 100,
+    );
+    applyHsv({ ...hsv, s, v });
+  };
+
+  const updateHueFromPointer = (clientX) => {
+    const rect = hueRef.current?.getBoundingClientRect();
+    if (!rect || !rect.width) return;
+    const h = Math.round(
+      Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)) * 359,
+    );
+    applyHsv({ ...hsv, h });
+  };
+
+  const handleHexInput = (raw) => {
+    const formatted = raw.startsWith("#") ? raw : `#${raw}`;
+    setHexInput(formatted);
+    if (/^#[0-9a-fA-F]{6}$/.test(formatted)) {
+      const nextHex = formatted.toLowerCase();
+      setHsv(hexToHsv(nextHex));
+      onChange(nextHex);
+    }
+  };
+
+  return (
+    <div ref={rootRef} className="color-picker">
+      <button
+        type="button"
+        className="color-picker__trigger"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-labelledby={ariaLabelledBy}
+        onClick={() => {
+          if (!open) setHsv(hexToHsv(currentHex));
+          setOpen((prev) => !prev);
+        }}
+      >
+        <span
+          className="color-picker__swatch"
+          style={{ backgroundColor: currentHex }}
+        />
+      </button>
+      {open && (
+        <div
+          className="color-picker__popover"
+          role="dialog"
+          aria-label="Выбор оттенка"
+        >
+          <div
+            ref={svRef}
+            className="color-picker__sv"
+            style={{ backgroundColor: `hsl(${hsv.h}, 100%, 50%)` }}
+            onPointerDown={(event) => {
+              event.currentTarget.setPointerCapture(event.pointerId);
+              updateSvFromPointer(event.clientX, event.clientY);
+            }}
+            onPointerMove={(event) => {
+              if (event.buttons === 0 && event.pointerType === "mouse") return;
+              if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                updateSvFromPointer(event.clientX, event.clientY);
+              }
+            }}
+          >
+            <span
+              className="color-picker__thumb"
+              style={{ left: `${hsv.s}%`, top: `${100 - hsv.v}%` }}
+            />
+          </div>
+          <div
+            ref={hueRef}
+            className="color-picker__hue"
+            onPointerDown={(event) => {
+              event.currentTarget.setPointerCapture(event.pointerId);
+              updateHueFromPointer(event.clientX);
+            }}
+            onPointerMove={(event) => {
+              if (event.buttons === 0 && event.pointerType === "mouse") return;
+              if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                updateHueFromPointer(event.clientX);
+              }
+            }}
+          >
+            <span
+              className="color-picker__hue-thumb"
+              style={{ left: `${(hsv.h / 359) * 100}%` }}
+            />
+          </div>
+          <span className="color-picker__title">Оттенки палитры</span>
+          <div className="color-picker__grid">
+            {BRAND_SWATCHES.map((swatch) => {
+              const active = currentHex === swatch.hex;
+              return (
+                <button
+                  key={swatch.hex}
+                  type="button"
+                  title={`${swatch.name} (${swatch.hex})`}
+                  aria-label={swatch.name}
+                  className={
+                    active
+                      ? "color-picker__dot color-picker__dot--active"
+                      : "color-picker__dot"
+                  }
+                  style={{ backgroundColor: swatch.hex }}
+                  onClick={() => {
+                    setHsv(hexToHsv(swatch.hex));
+                    setHexInput(null);
+                    onChange(swatch.hex);
+                    setOpen(false);
+                  }}
+                />
+              );
+            })}
+          </div>
+          <div className="color-picker__footer">
+            <span
+              className="color-picker__preview"
+              style={{ backgroundColor: currentHex }}
+            />
+            <input
+              type="text"
+              className="color-picker__hex-input"
+              value={displayedHex}
+              maxLength={7}
+              aria-label="HEX-код цвета"
+              onChange={(event) => handleHexInput(event.target.value)}
+              onBlur={() => setHexInput(null)}
+            />
+            <button
+              type="button"
+              className="color-picker__apply-btn"
+              onClick={() => {
+                if (hexInput && /^#[0-9a-fA-F]{6}$/.test(hexInput)) {
+                  onChange(hexInput.toLowerCase());
+                }
+                setHexInput(null);
+                setOpen(false);
+              }}
+            >
+              Применить
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function AdminSelect({
   value,
   options,
@@ -1334,16 +1593,14 @@ export default function Admin({
                         }
                       />
                     </label>
-                    <label className="color-editor__hex">
-                      <span>Оттенок</span>
-                      <input
-                        type="color"
+                    <div className="color-editor__hex admin-field">
+                      <span id={`color-hex-label-${color.id}`}>Оттенок</span>
+                      <AdminColorPicker
+                        ariaLabelledBy={`color-hex-label-${color.id}`}
                         value={color.hex || "#d9cfc2"}
-                        onChange={(event) =>
-                          updateColor(color.id, "hex", event.target.value)
-                        }
+                        onChange={(hex) => updateColor(color.id, "hex", hex)}
                       />
-                    </label>
+                    </div>
                     <div className="color-editor__images">
                       <PhotoField
                         label="Свои фото цвета (необязательно)"
