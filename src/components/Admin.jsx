@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  ChevronDown,
   Copy,
   Download,
   Edit3,
@@ -13,7 +14,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Logo } from "./Header";
 import {
@@ -35,6 +36,100 @@ const CATEGORIES = [
   "Брюки",
   "Аксессуары",
 ];
+
+function AdminSelect({
+  value,
+  options,
+  onChange,
+  ariaLabel,
+  ariaLabelledBy,
+  placeholder = "Выберите…",
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+  const selected = options.find((opt) => opt.value === value);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointerDown = (event) => {
+      if (rootRef.current && !rootRef.current.contains(event.target)) {
+        setOpen(false);
+      }
+    };
+    const onKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.stopPropagation();
+        setOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown, true);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={rootRef}
+      className={open ? "admin-select admin-select--open" : "admin-select"}
+    >
+      <button
+        type="button"
+        className="admin-select__trigger"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledBy}
+        onClick={() => setOpen((prev) => !prev)}
+      >
+        <span className="admin-select__value">
+          {selected ? selected.label : placeholder}
+        </span>
+        <ChevronDown
+          size={15}
+          className="admin-select__chevron"
+          aria-hidden="true"
+        />
+      </button>
+      {open && (
+        <div
+          className="admin-select__menu"
+          role="listbox"
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
+        >
+          {options.map((opt) => {
+            const isSelected = opt.value === value;
+            return (
+              <button
+                key={opt.value}
+                type="button"
+                role="option"
+                aria-selected={isSelected}
+                className={[
+                  "admin-select__option",
+                  isSelected ? "admin-select__option--active" : "",
+                  opt.accent ? "admin-select__option--accent" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
+                onClick={() => {
+                  onChange(opt.value);
+                  setOpen(false);
+                }}
+              >
+                <span>{opt.label}</span>
+                {isSelected && <Check size={14} aria-hidden="true" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 // Новый товар без фото: пока ссылки не добавлены, витрина покажет
 // аккуратную заглушку, а не случайную картинку.
@@ -627,28 +722,26 @@ export default function Admin({
               onChange={(event) => setProductQuery(event.target.value)}
               aria-label="Поиск товаров"
             />
-            <select
+            <AdminSelect
               value={productCategory}
-              onChange={(event) => setProductCategory(event.target.value)}
-              aria-label="Фильтр по категории"
-            >
-              <option value="Все">Все категории</option>
-              {categoryOptions.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat}
-                </option>
-              ))}
-            </select>
-            <select
+              onChange={setProductCategory}
+              ariaLabel="Фильтр по категории"
+              options={[
+                { value: "Все", label: "Все категории" },
+                ...categoryOptions.map((cat) => ({ value: cat, label: cat })),
+              ]}
+            />
+            <AdminSelect
               value={productStockFilter}
-              onChange={(event) => setProductStockFilter(event.target.value)}
-              aria-label="Фильтр по наличию"
-            >
-              <option value="all">Любое наличие</option>
-              <option value="in">В наличии</option>
-              <option value="low">Заканчивается</option>
-              <option value="out">Нет в наличии</option>
-            </select>
+              onChange={setProductStockFilter}
+              ariaLabel="Фильтр по наличию"
+              options={[
+                { value: "all", label: "Любое наличие" },
+                { value: "in", label: "В наличии" },
+                { value: "low", label: "Заканчивается" },
+                { value: "out", label: "Нет в наличии" },
+              ]}
+            />
           </div>
           <div className="admin-table">
             {filteredProducts.map((product) => {
@@ -829,16 +922,17 @@ export default function Admin({
                       }
                     />
                   </label>
-                  <select
+                  <AdminSelect
                     value={item.scope}
-                    aria-label={`Условие для ${item.code}`}
-                    onChange={(event) =>
-                      updatePromoCodeField(item.id, "scope", event.target.value)
+                    ariaLabel={`Условие для ${item.code}`}
+                    onChange={(val) =>
+                      updatePromoCodeField(item.id, "scope", val)
                     }
-                  >
-                    <option value="all">На весь заказ</option>
-                    <option value="second">На 2-ю вещь (от 2 шт.)</option>
-                  </select>
+                    options={[
+                      { value: "all", label: "На весь заказ" },
+                      { value: "second", label: "На 2-ю вещь (от 2 шт.)" },
+                    ]}
+                  />
                   <label className="toggle">
                     <input
                       type="checkbox"
@@ -876,14 +970,15 @@ export default function Admin({
                 onChange={(event) => setNewPromoPercent(event.target.value)}
                 aria-label="Процент скидки"
               />
-              <select
+              <AdminSelect
                 value={newPromoScope}
-                onChange={(event) => setNewPromoScope(event.target.value)}
-                aria-label="Условие скидки"
-              >
-                <option value="all">На весь заказ</option>
-                <option value="second">На 2-ю вещь (от 2 шт.)</option>
-              </select>
+                onChange={setNewPromoScope}
+                ariaLabel="Условие скидки"
+                options={[
+                  { value: "all", label: "На весь заказ" },
+                  { value: "second", label: "На 2-ю вещь (от 2 шт.)" },
+                ]}
+              />
               <button type="submit" className="button button--dark">
                 <Plus size={15} /> Добавить
               </button>
@@ -1124,12 +1219,12 @@ export default function Admin({
                 />
               </label>
               <div className="admin-category-field">
-                <label>
-                  <span>Категория</span>
-                  <select
+                <div className="admin-field">
+                  <span id="admin-category-label">Категория</span>
+                  <AdminSelect
+                    ariaLabelledBy="admin-category-label"
                     value={isCustomCategory ? CUSTOM_CATEGORY : draft.category}
-                    onChange={(event) => {
-                      const val = event.target.value;
+                    onChange={(val) => {
                       if (val === CUSTOM_CATEGORY) {
                         setCustomCategoryMode(true);
                         updateDraft("category", "");
@@ -1138,15 +1233,19 @@ export default function Admin({
                         updateDraft("category", val);
                       }
                     }}
-                  >
-                    {categoryOptions.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ))}
-                    <option value={CUSTOM_CATEGORY}>+ Новая категория…</option>
-                  </select>
-                </label>
+                    options={[
+                      {
+                        value: CUSTOM_CATEGORY,
+                        label: "+ Новая категория…",
+                        accent: true,
+                      },
+                      ...categoryOptions.map((item) => ({
+                        value: item,
+                        label: item,
+                      })),
+                    ]}
+                  />
+                </div>
                 {isCustomCategory && (
                   <label>
                     <span>Название новой категории</span>

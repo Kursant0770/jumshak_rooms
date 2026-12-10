@@ -282,13 +282,15 @@
 }
 
 .promo-form label,
-.product-form label {
+.product-form label,
+.product-form .admin-field {
   display: grid;
   gap: 7px;
 }
 
 .promo-form label > span,
-.product-form label > span {
+.product-form label > span,
+.product-form .admin-field > span {
   font-size: 10.5px;
   color: #5f574e;
 }
@@ -1097,6 +1099,111 @@ textarea {
   padding: 10px 16px;
 }
 
+/* Кастомный выпадающий список вместо нативного select */
+.admin-select {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-select__trigger {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid #ded5ca;
+  border-radius: 5px;
+  background: #fbfaf8;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  color: #27231f;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.admin-select__trigger:hover,
+.admin-select--open .admin-select__trigger {
+  border-color: #5b4636;
+  background: #ffffff;
+}
+
+.admin-select__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-select__chevron {
+  flex-shrink: 0;
+  color: #5f574e;
+  transition: transform 0.2s ease;
+}
+
+.admin-select--open .admin-select__chevron {
+  transform: rotate(180deg);
+}
+
+.admin-select__menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  max-height: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 2px;
+  padding: 5px;
+  background: #fbfaf8;
+  border: 1px solid rgba(63, 50, 39, 0.22);
+  border-radius: 5px;
+  box-shadow: 0 14px 36px rgba(20, 14, 10, 0.16);
+}
+
+.admin-select__option {
+  width: 100%;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #27231f;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.admin-select__option:hover {
+  background: #efe7dd;
+}
+
+.admin-select__option--active {
+  background: #e6dacb;
+  color: #27231f;
+  font-weight: 600;
+}
+
+.admin-select__option--accent {
+  color: #5b4636;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(63, 50, 39, 0.12);
+  border-radius: 4px 4px 0 0;
+  margin-bottom: 3px;
+  padding-bottom: 10px;
+}
+
+.admin-select__option--accent:hover {
+  background: #f0e6d9;
+}
+
 @media (max-width: 900px) {
   .admin-filters,
   .promo-code-row,
@@ -1117,9 +1224,19 @@ textarea {
 
   .admin-page input,
   .admin-page select,
+  .admin-page .admin-select__trigger,
   .admin-page .button,
   .admin-content .back-link {
     min-height: 44px;
+  }
+
+  .admin-page .admin-select__trigger,
+  .admin-page .admin-select__option {
+    font-size: 14px;
+  }
+
+  .admin-page .admin-select__option {
+    min-height: 42px;
   }
 
   .admin-page input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
