@@ -190,17 +190,7 @@ export const initialPromo = {
   eyebrow: "мягкое предложение недели",
   title: "Вторая вещь — ближе к сердцу",
   text: "Выберите две вещи из каталога и получите −10% на вторую.",
-  code: "NEJNOST10",
   active: true,
-  codes: [
-    {
-      id: "nejnost10",
-      code: "NEJNOST10",
-      discountPercent: 10,
-      scope: "second",
-      active: true,
-    },
-  ],
 };
 
 export const initialBrandInfo = {

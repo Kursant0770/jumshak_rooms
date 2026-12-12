@@ -8,7 +8,6 @@ export default function CatalogPage({
   onAdd,
   favorites,
   onToggleFavorite,
-  onShowToast,
 }) {
   return (
     <section className="catalog-page">
@@ -20,7 +19,7 @@ export default function CatalogPage({
         onToggleFavorite={onToggleFavorite}
         standalone
       />
-      <Promo promo={promo} onShowToast={onShowToast} />
+      <Promo promo={promo} />
     </section>
   );
 }

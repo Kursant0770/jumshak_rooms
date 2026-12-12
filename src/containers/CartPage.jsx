@@ -6,7 +6,6 @@ import {
   Copy,
   Minus,
   Plus,
-  Tag,
   Trash2,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -27,16 +26,12 @@ function getStickyTop() {
 export default function CartPage({
   lines,
   total,
-  promo,
   brandInfo,
   onClear,
   onUpdateQuantity,
   onRemove,
   onShowToast,
 }) {
-  const [promoInput, setPromoInput] = useState("");
-  const [appliedCode, setAppliedCode] = useState("");
-  const [promoError, setPromoError] = useState("");
   const [customerNote, setCustomerNote] = useState("");
   const [copiedOrder, setCopiedOrder] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
@@ -80,66 +75,6 @@ export default function CartPage({
   );
   const hasProblems = lines.some((line) => line.status !== "ok");
 
-  const promoCodes = useMemo(() => {
-    if (Array.isArray(promo?.codes) && promo.codes.length) return promo.codes;
-    if (promo?.code) {
-      return [
-        {
-          id: "default",
-          code: promo.code,
-          discountPercent: 10,
-          scope: "second",
-          active: promo.active !== false,
-        },
-      ];
-    }
-    return [];
-  }, [promo]);
-
-  const hasAnyActivePromo = promoCodes.some((item) => item.active);
-
-  const matchedPromo = useMemo(() => {
-    if (!appliedCode) return null;
-    const upper = appliedCode.toUpperCase();
-    return (
-      promoCodes.find(
-        (item) => item.active && item.code.toUpperCase() === upper,
-      ) || null
-    );
-  }, [appliedCode, promoCodes]);
-
-  const discount = useMemo(() => {
-    if (!matchedPromo) return 0;
-    const rate = Math.min(90, Math.max(1, Number(matchedPromo.discountPercent) || 10)) / 100;
-    if (matchedPromo.scope === "all") {
-      return Math.round(total * rate);
-    }
-    if (count < 2) return 0;
-    const expandedPrices = orderLines.flatMap((line) =>
-      Array.from({ length: line.effectiveQuantity }, () => line.price),
-    );
-    const minPrice = Math.min(...expandedPrices);
-    return Math.round(minPrice * rate);
-  }, [matchedPromo, orderLines, count, total]);
-
-  const finalTotal = Math.max(0, total - discount);
-
-  const applyPromo = (event) => {
-    event.preventDefault();
-    const cleaned = promoInput.trim().toUpperCase();
-    if (!cleaned) return;
-    const found = promoCodes.find(
-      (item) => item.active && item.code.toUpperCase() === cleaned,
-    );
-    if (found) {
-      setAppliedCode(found.code);
-      setPromoError("");
-    } else {
-      setAppliedCode("");
-      setPromoError("Такой промокод сейчас не активен.");
-    }
-  };
-
   const orderText = useMemo(() => {
     const lines = [
       "Здравствуйте, jumshak.rooms! Хочу оформить заказ:",
@@ -151,17 +86,11 @@ export default function CartPage({
       "",
       `Сумма: ${total.toLocaleString("ru-RU")} сом`,
     ];
-    if (discount > 0) {
-      lines.push(
-        `Промокод ${appliedCode}: −${discount.toLocaleString("ru-RU")} сом`,
-      );
-      lines.push(`Итого со скидкой: ${finalTotal.toLocaleString("ru-RU")} сом`);
-    }
     if (customerNote.trim()) {
       lines.push("", `Комментарий: ${customerNote.trim()}`);
     }
     return lines.join("\n");
-  }, [appliedCode, orderLines, customerNote, discount, finalTotal, total]);
+  }, [orderLines, customerNote, total]);
 
   const whatsappHref = buildWhatsAppUrl(brandInfo?.whatsappNumber, orderText);
 
@@ -345,16 +274,9 @@ export default function CartPage({
               <b>{total.toLocaleString("ru-RU")} сом</b>
             </div>
 
-            {discount > 0 && (
-              <div className="summary-row summary-row--discount">
-                <span>Промокод {appliedCode}</span>
-                <b>−{discount.toLocaleString("ru-RU")} сом</b>
-              </div>
-            )}
-
             <div className="summary-row summary-row--total">
               <span>Итого</span>
-              <b>{finalTotal.toLocaleString("ru-RU")} сом</b>
+              <b>{total.toLocaleString("ru-RU")} сом</b>
             </div>
 
             <p className="checkout-delivery-note">
@@ -363,40 +285,6 @@ export default function CartPage({
               <br />
               Отправка заказов — только после полной оплаты.
             </p>
-
-            {hasAnyActivePromo && (
-              <form className="promo-apply" onSubmit={applyPromo}>
-                <div className="promo-apply__row">
-                  <Tag size={14} />
-                  <input
-                    type="text"
-                    placeholder="Промокод"
-                    value={promoInput}
-                    onChange={(event) => {
-                      setPromoInput(event.target.value);
-                      setPromoError("");
-                    }}
-                    aria-label="Промокод"
-                  />
-                  <button type="submit">Применить</button>
-                </div>
-                {promoError && (
-                  <small className="promo-msg promo-msg--err">
-                    {promoError}
-                  </small>
-                )}
-                {matchedPromo && matchedPromo.scope !== "all" && count < 2 && (
-                  <small className="promo-msg">
-                    Добавьте ещё одну вещь для скидки −{matchedPromo.discountPercent}% на вторую.
-                  </small>
-                )}
-                {matchedPromo && discount > 0 && (
-                  <small className="promo-msg promo-msg--ok">
-                    <Check size={12} /> Скидка −{matchedPromo.discountPercent}% по промокоду учтена
-                  </small>
-                )}
-              </form>
-            )}
 
             <label className="checkout-note">
               <span>Имя, город или пожелание</span>
