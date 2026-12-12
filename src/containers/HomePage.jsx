@@ -1,9 +1,9 @@
 import { Link } from "react-router-dom";
-import bgHero from "../assets/bg_hero.png";
+import bgHero from "../assets/bg_hero.jpg";
 import Promo from "../components/Promo";
 import "./home.css";
 
-export default function HomePage({ promo, onShowToast }) {
+export default function HomePage({ promo }) {
   return (
     <div className="home">
       <Link
@@ -18,7 +18,7 @@ export default function HomePage({ promo, onShowToast }) {
           fetchPriority="high"
         />
       </Link>
-      <Promo promo={promo} onShowToast={onShowToast} />
+      <Promo promo={promo} />
     </div>
   );
 }

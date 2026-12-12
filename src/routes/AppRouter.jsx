@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import {
   BrowserRouter,
   Navigate,
@@ -8,8 +8,7 @@ import {
 } from "react-router-dom";
 import { useStore } from "../hooks/useStore";
 import { SettingsContext } from "../hooks/settingsContext";
-import AdminGate from "../components/AdminGate";
-import Admin from "../components/Admin";
+import ErrorBoundary from "../components/ErrorBoundary";
 import StoreLayout from "../layout/StoreLayout";
 import HomePage from "../containers/HomePage";
 import CatalogPage from "../containers/CatalogPage";
@@ -19,6 +18,9 @@ import FavoritesPage from "../containers/FavoritesPage";
 import AboutPage from "../containers/AboutPage";
 import DeliveryPage from "../containers/DeliveryPage";
 import ContactsPage from "../containers/ContactsPage";
+
+const AdminGate = lazy(() => import("../components/AdminGate"));
+const Admin = lazy(() => import("../components/Admin"));
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -45,48 +47,38 @@ function ScrollManager() {
 export default function AppRouter() {
   const store = useStore();
   return (
-    <SettingsContext.Provider value={store.settings}>
-    <BrowserRouter>
-      <ScrollManager />
-      <Routes>
-        <Route
-          element={
-            <StoreLayout
-              cartCount={store.cartCount}
-              favoriteCount={store.favoriteCount}
-              brandInfo={store.brandInfo}
-              toast={store.toast}
-              onDismissToast={store.dismissToast}
-            />
-          }
-        >
+    <ErrorBoundary>
+      <SettingsContext.Provider value={store.settings}>
+      <BrowserRouter>
+        <ScrollManager />
+        <Routes>
           <Route
-            path="/"
             element={
-              <HomePage
-                products={store.products}
-                promo={store.promo}
+              <StoreLayout
+                cartCount={store.cartCount}
+                favoriteCount={store.favoriteCount}
                 brandInfo={store.brandInfo}
-                onAdd={store.addToCart}
-                favorites={store.favorites}
-                onToggleFavorite={store.toggleFavorite}
-                onShowToast={store.showToast}
+                toast={store.toast}
+                onDismissToast={store.dismissToast}
               />
             }
-          />
-          <Route
-            path="/catalog"
-            element={
-              <CatalogPage
-                products={store.products}
-                promo={store.promo}
-                onAdd={store.addToCart}
-                favorites={store.favorites}
-                onToggleFavorite={store.toggleFavorite}
-                onShowToast={store.showToast}
-              />
-            }
-          />
+          >
+            <Route
+              path="/"
+              element={<HomePage promo={store.promo} />}
+            />
+            <Route
+              path="/catalog"
+              element={
+                <CatalogPage
+                  products={store.products}
+                  promo={store.promo}
+                  onAdd={store.addToCart}
+                  favorites={store.favorites}
+                  onToggleFavorite={store.toggleFavorite}
+                />
+              }
+            />
           <Route
             path="/catalog/:productId"
             element={
@@ -135,7 +127,6 @@ export default function AppRouter() {
               <CartPage
                 lines={store.cartLines}
                 total={store.cartTotal}
-                promo={store.promo}
                 brandInfo={store.brandInfo}
                 onClear={store.clearCart}
                 onUpdateQuantity={store.updateQuantity}
@@ -148,9 +139,11 @@ export default function AppRouter() {
         <Route
           path="/admin"
           element={
-            <AdminGate>
-              <Admin {...store} />
-            </AdminGate>
+            <Suspense fallback={<main className="empty-page shell">Загрузка...</main>}>
+              <AdminGate>
+                <Admin {...store} />
+              </AdminGate>
+            </Suspense>
           }
         />
         <Route path="/admin.html" element={<Navigate to="/admin" replace />} />
@@ -158,5 +151,6 @@ export default function AppRouter() {
       </Routes>
     </BrowserRouter>
     </SettingsContext.Provider>
+    </ErrorBoundary>
   );
 }
