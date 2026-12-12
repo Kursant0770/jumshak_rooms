@@ -1,24 +1,15 @@
 import {
   ArrowRight,
   ArrowUpDown,
-  ArrowUpRight,
-  Check,
-  MapPin,
-  Package,
   Search,
   SlidersHorizontal,
   X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { buildWhatsAppUrl } from "../hooks/useStore";
 import { isNewProduct } from "../lib/product";
-import { Reveal, SmartImage } from "./Motion";
+import { Reveal } from "./Motion";
 import ProductCard from "./ProductCard";
-
-// Своё локальное фото вместо стокового. Когда появятся лайфстайл-фото
-// бренда, заменить здесь.
-const storyPhoto = "/products/tweed-jacket/2-1280.webp";
 
 // Привычный порядок размеров; всё остальное («Стандарт» и т. п.) — после.
 const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL"];
@@ -439,110 +430,6 @@ export default function Shop({
             все вещи ({products.length}) <ArrowRight size={18} />
           </Link>
         )}
-      </div>
-    </section>
-  );
-}
-
-export function BrandStory() {
-  return (
-    <section className="story section" id="about">
-      <div className="shell story-grid">
-        <Reveal className="story-image">
-          <SmartImage
-            src={storyPhoto}
-            alt="Твидовый жакет jumshak.rooms"
-            fallbackTitle="jumshak.rooms · Бишкек"
-          />
-          <span>с любовью из Бишкека</span>
-        </Reveal>
-        <Reveal className="story-copy" delay={120}>
-          <p className="eyebrow">немного о нас</p>
-          <h2>
-            Jumshak —<br />
-            ваша вторая <i>нежность.</i>
-          </h2>
-          <p>
-            Мы верим, что одежда может быть тихим местом силы. Поэтому отбираем
-            вещи с мягкой посадкой, приятной фактурой и тем самым ощущением
-            дома.
-          </p>
-          <div className="checks">
-            <span>
-              <Check size={16} /> ручной отбор вещей
-            </span>
-            <span>
-              <Check size={16} /> упаковываем как подарок
-            </span>
-            <span>
-              <Check size={16} /> подскажем в Директе
-            </span>
-          </div>
-          <Link className="text-link story-more" to="/about">
-            подробнее о бренде <span aria-hidden="true"><ArrowRight size={14} className="text-link__arrow-right" /></span>
-          </Link>
-        </Reveal>
-      </div>
-    </section>
-  );
-}
-
-export function Delivery({ brandInfo }) {
-  const waHref = buildWhatsAppUrl(brandInfo?.whatsappNumber);
-  return (
-    <section className="delivery section" id="delivery">
-      <div className="shell">
-        <Reveal>
-          <p className="eyebrow">путь к вам</p>
-          <div className="delivery-heading">
-            <h2>
-              От нас —<br />
-              бережно <i>к вам.</i>
-            </h2>
-            <p>
-              Доставляем по всему Кыргызстану, Казахстану и России. Перед
-              отправкой всё аккуратно проверим, отпарим и упакуем.
-            </p>
-          </div>
-        </Reveal>
-        <div className="delivery-cards">
-          <Reveal as="article" delay={40}>
-            <MapPin />
-            <b>Кыргызстан</b>
-            <span>
-              Бишкек — отправка в течение 30 минут
-              <br />
-              Регионы — до 2 рабочих дней
-            </span>
-          </Reveal>
-          <Reveal as="article" delay={120}>
-            <Package />
-            <b>Казахстан и Россия</b>
-            <span>
-              СДЭК, от пункта до пункта
-              <br />
-              Казахстан — 5–7, Россия — 7–12 рабочих дней
-            </span>
-          </Reveal>
-          <Reveal as="article" className="delivery-message" delay={200}>
-            <p>Нужна помощь с размером?</p>
-            <a
-              href={
-                waHref ||
-                brandInfo?.instagramUrl ||
-                "https://www.instagram.com/jumshak.rooms/"
-              }
-              target="_blank"
-              rel="noreferrer"
-            >
-              {waHref ? "Написать в WhatsApp" : "Написать в Директ"}{" "}
-              <ArrowUpRight size={17} />
-            </a>
-          </Reveal>
-        </div>
-        <Link className="all-products" to="/delivery">
-          условия и частые вопросы <ArrowRight size={18} />
-        </Link>
       </div>
     </section>
   );
