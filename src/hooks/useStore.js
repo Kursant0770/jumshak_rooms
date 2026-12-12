@@ -89,34 +89,12 @@ function loadProducts() {
 
 function loadPromo() {
   const saved = load(PROMO_KEY, initialPromo);
-  const codes = Array.isArray(saved.codes)
-    ? saved.codes
-        .filter((item) => item && String(item.code || "").trim())
-        .map((item, index) => ({
-          id: String(item.id || `promo-${index + 1}`),
-          code: String(item.code).trim().toUpperCase(),
-          discountPercent: Math.min(
-            90,
-            Math.max(1, Math.round(Number(item.discountPercent) || 10)),
-          ),
-          scope: item.scope === "all" ? "all" : "second",
-          active: item.active !== false,
-        }))
-    : saved.code
-      ? [
-          {
-            id: "default-promo",
-            code: String(saved.code).trim().toUpperCase(),
-            discountPercent: 10,
-            scope: "second",
-            active: saved.active !== false,
-          },
-        ]
-      : initialPromo.codes;
   return {
-    ...initialPromo,
-    ...saved,
-    codes,
+    eyebrow: saved.eyebrow ?? initialPromo.eyebrow,
+    title: saved.title ?? initialPromo.title,
+    text: saved.text ?? initialPromo.text,
+    active:
+      saved.active !== undefined ? Boolean(saved.active) : initialPromo.active,
   };
 }
 
@@ -353,23 +331,105 @@ export function useStore() {
     persistProducts(initialProducts.map(normalizeProduct));
 
   const importBackup = (data) => {
-    if (!data || typeof data !== "object") {
-      return { ok: false, message: "Неверный формат файла резервной копии." };
+    const fail = (error) => ({ ok: false, error, message: error });
+    const isPlainObject = (val) =>
+      Boolean(val) && typeof val === "object" && !Array.isArray(val);
+
+    if (!isPlainObject(data)) {
+      return fail("Неверный формат файла резервной копии.");
     }
-    if (Array.isArray(data.products)) {
-      const normalized = data.products.map(normalizeProduct);
+
+    const hasProducts = "products" in data;
+    const hasPromo = "promo" in data;
+    const hasBrandInfo = "brandInfo" in data;
+    const hasSettings = "settings" in data;
+
+    if (!hasProducts && !hasPromo && !hasBrandInfo && !hasSettings) {
+      return fail("Файл не содержит данных магазина (products, promo, brandInfo, settings).");
+    }
+
+    if (hasProducts) {
+      if (!Array.isArray(data.products)) {
+        return fail("Поле products должно быть списком товаров.");
+      }
+      const validProducts = data.products.every(
+        (item) =>
+          isPlainObject(item) &&
+          typeof item.name === "string" &&
+          item.name.trim().length > 0 &&
+          Number.isFinite(Number(item.price)) &&
+          Number(item.price) > 0,
+      );
+      if (!validProducts) {
+        return fail("Некорректная структура товаров в резервной копии.");
+      }
+    }
+
+    if (hasPromo && !isPlainObject(data.promo)) {
+      return fail("Поле promo имеет неверный формат.");
+    }
+    if (hasBrandInfo && !isPlainObject(data.brandInfo)) {
+      return fail("Поле brandInfo имеет неверный формат.");
+    }
+    if (hasSettings) {
+      if (!isPlainObject(data.settings)) {
+        return fail("Поле settings имеет неверный формат.");
+      }
+      if (
+        data.settings.lowStockThreshold !== undefined &&
+        (!Number.isFinite(Number(data.settings.lowStockThreshold)) ||
+          Number(data.settings.lowStockThreshold) < 0)
+      ) {
+        return fail("Некорректное значение lowStockThreshold в настройках.");
+      }
+    }
+
+    if (hasProducts) {
+      const normalized = data.products.map((item) =>
+        normalizeProduct({
+          ...item,
+          id: item.id || crypto.randomUUID(),
+        }),
+      );
       const res = persistProducts(normalized);
-      if (!res.ok) return res;
+      if (!res.ok) return fail(res.message);
     }
-    if (data.promo && typeof data.promo === "object") {
-      setPromo({ ...initialPromo, ...data.promo });
+
+    if (hasPromo) {
+      setPromo({
+        eyebrow:
+          typeof data.promo.eyebrow === "string"
+            ? data.promo.eyebrow
+            : initialPromo.eyebrow,
+        title:
+          typeof data.promo.title === "string"
+            ? data.promo.title
+            : initialPromo.title,
+        text:
+          typeof data.promo.text === "string"
+            ? data.promo.text
+            : initialPromo.text,
+        active:
+          data.promo.active !== undefined
+            ? Boolean(data.promo.active)
+            : initialPromo.active,
+      });
     }
-    if (data.brandInfo && typeof data.brandInfo === "object") {
-      setBrandInfo({ ...initialBrandInfo, ...data.brandInfo });
+
+    if (hasBrandInfo) {
+      setBrandInfo({
+        ...initialBrandInfo,
+        ...data.brandInfo,
+        whatsappNumber:
+          String(data.brandInfo.whatsappNumber || "").trim() ||
+          initialBrandInfo.whatsappNumber,
+      });
     }
-    if (data.settings && typeof data.settings === "object") {
+
+    if (hasSettings) {
       setSettings(data.settings);
     }
+
     return { ok: true };
   };
 

@@ -623,10 +623,8 @@ export default function Admin({
   const [productQuery, setProductQuery] = useState("");
   const [productCategory, setProductCategory] = useState("Все");
   const [productStockFilter, setProductStockFilter] = useState("all");
-  const [newPromoCode, setNewPromoCode] = useState("");
-  const [newPromoPercent, setNewPromoPercent] = useState("10");
-  const [newPromoScope, setNewPromoScope] = useState("all");
-  const [promoCodeError, setPromoCodeError] = useState("");
+  const modalRef = useRef(null);
+  const modalTriggerRef = useRef(null);
   const draft = editing || toForm(emptyProduct);
   const categoryOptions = [
     ...new Set([
@@ -639,6 +637,7 @@ export default function Admin({
     (Boolean(draft.category) && !categoryOptions.includes(draft.category));
 
   const openEditor = (product) => {
+    modalTriggerRef.current = document.activeElement;
     setCustomCategoryMode(false);
     setSaveError("");
     setEditing(toForm(product));
@@ -650,19 +649,64 @@ export default function Admin({
     if (!isModalOpen) return undefined;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    const frame = requestAnimationFrame(() => {
+      const firstFocusable = modalRef.current?.querySelector(
+        'input:not([disabled]), button:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      firstFocusable?.focus({ preventScroll: true });
+    });
     const onKeyDown = (event) => {
-      if (event.key === "Escape") setEditing(null);
+      if (event.key === "Escape") {
+        setEditing(null);
+        return;
+      }
+      if (event.key !== "Tab" || !modalRef.current) return;
+      const focusable = Array.from(
+        modalRef.current.querySelectorAll(
+          'a[href], button:not([disabled]), input:not([disabled]):not([hidden]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
+      cancelAnimationFrame(frame);
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
+      if (modalTriggerRef.current && typeof modalTriggerRef.current.focus === "function") {
+        modalTriggerRef.current.focus({ preventScroll: true });
+        modalTriggerRef.current = null;
+      }
     };
   }, [isModalOpen]);
 
+  const noticeTimerRef = useRef(null);
+
+  useEffect(
+    () => () => {
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    },
+    [],
+  );
+
   const showNotice = (text) => {
+    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
     setNotice(text);
-    setTimeout(() => setNotice(""), 2600);
+    noticeTimerRef.current = setTimeout(() => setNotice(""), 2600);
+  };
+
+  const clearNotice = () => {
+    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    setNotice("");
   };
 
   const persistProduct = (event) => {
@@ -743,6 +787,7 @@ export default function Admin({
   };
 
   const duplicateProduct = (product) => {
+    modalTriggerRef.current = document.activeElement;
     setCustomCategoryMode(false);
     setSaveError("");
     const form = toForm(product);
@@ -752,60 +797,6 @@ export default function Admin({
       name: `${form.name} (копия)`,
     });
   };
-
-  const promoCodes = Array.isArray(promo?.codes) ? promo.codes : [];
-
-  const updatePromoCodes = (nextCodes) => {
-    setPromo({
-      ...promo,
-      codes: nextCodes,
-    });
-  };
-
-  const addPromoCode = (event) => {
-    event.preventDefault();
-    const cleaned = newPromoCode.trim().toUpperCase();
-    if (!cleaned) {
-      setPromoCodeError("Введите код промокода.");
-      return;
-    }
-    if (promoCodes.some((item) => item.code.toUpperCase() === cleaned)) {
-      setPromoCodeError("Такой промокод уже есть.");
-      return;
-    }
-    const percent = Math.min(90, Math.max(1, Math.round(Number(newPromoPercent) || 10)));
-    updatePromoCodes([
-      ...promoCodes,
-      {
-        id: `promo-${Date.now().toString(36)}`,
-        code: cleaned,
-        discountPercent: percent,
-        scope: newPromoScope === "second" ? "second" : "all",
-        active: true,
-      },
-    ]);
-    setNewPromoCode("");
-    setNewPromoPercent("10");
-    setPromoCodeError("");
-    showNotice(`Промокод ${cleaned} добавлен`);
-  };
-
-  const togglePromoCode = (id) =>
-    updatePromoCodes(
-      promoCodes.map((item) =>
-        item.id === id ? { ...item, active: !item.active } : item,
-      ),
-    );
-
-  const updatePromoCodeField = (id, field, value) =>
-    updatePromoCodes(
-      promoCodes.map((item) =>
-        item.id === id ? { ...item, [field]: value } : item,
-      ),
-    );
-
-  const removePromoCode = (id) =>
-    updatePromoCodes(promoCodes.filter((item) => item.id !== id));
 
   const filteredProducts = products.filter((product) => {
     if (productCategory !== "Все" && product.category !== productCategory) {
@@ -854,17 +845,26 @@ export default function Admin({
     showNotice("Резервная копия скачана");
   };
 
+  const [importError, setImportError] = useState("");
+
   const handleImportFile = async (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
+    setImportError("");
     try {
       const text = await file.text();
       const parsed = JSON.parse(text);
       const res = importBackup(parsed);
-      if (res?.ok) showNotice("Данные импортированы");
+      if (res?.ok) {
+        showNotice("Данные импортированы");
+      } else {
+        clearNotice();
+        setImportError(res?.error || res?.message || "Не удалось импортировать данные.");
+      }
     } catch {
-      showNotice("Не удалось прочитать JSON-файл");
+      clearNotice();
+      setImportError("Не удалось прочитать JSON-файл");
     }
   };
 
@@ -895,7 +895,7 @@ export default function Admin({
 
   const tabs = [
     { id: "products", label: "Товары", count: products.length },
-    { id: "promo", label: "Промокоды и акция", count: promoCodes.filter((c) => c.active).length },
+    { id: "promo", label: "Акция" },
     { id: "stock", label: "Наличие", count: stockStats.out + stockStats.low },
     { id: "contacts", label: "Контакты" },
     { id: "tools", label: "Инструменты" },
@@ -1077,7 +1077,6 @@ export default function Admin({
         )}
 
         {activeTab === "promo" && (
-        <div className="admin-stack">
         <section className="admin-section promo-editor" id="promo">
           <div>
             <p className="eyebrow">витрина</p>
@@ -1115,139 +1114,18 @@ export default function Admin({
                 }
               />
             </label>
-            <div className="two-fields">
-              <label>
-                <span>Промокод на баннере</span>
-                <input
-                  value={promo.code}
-                  onChange={(event) =>
-                    setPromo({ ...promo, code: event.target.value.toUpperCase() })
-                  }
-                />
-              </label>
-              <label className="toggle">
-                <input
-                  type="checkbox"
-                  checked={promo.active}
-                  onChange={(event) =>
-                    setPromo({ ...promo, active: event.target.checked })
-                  }
-                />
-                <span>Показывать баннер на сайте</span>
-              </label>
-            </div>
+            <label className="toggle">
+              <input
+                type="checkbox"
+                checked={promo.active}
+                onChange={(event) =>
+                  setPromo({ ...promo, active: event.target.checked })
+                }
+              />
+              <span>Показывать баннер на сайте</span>
+            </label>
           </div>
         </section>
-
-        <section className="admin-section promo-editor" id="promo-codes">
-          <div>
-            <p className="eyebrow">скидки в корзине</p>
-            <h2>Промокоды</h2>
-            <p>
-              Создавайте любые промокоды, задавайте процент скидки и условие
-              применения в корзине.
-            </p>
-          </div>
-          <div className="promo-form">
-            <div className="promo-codes-list">
-              {promoCodes.map((item) => (
-                <div className="promo-code-row" key={item.id}>
-                  <input
-                    className="promo-code-row__code"
-                    value={item.code}
-                    aria-label="Код промокода"
-                    onChange={(event) =>
-                      updatePromoCodeField(
-                        item.id,
-                        "code",
-                        event.target.value.toUpperCase(),
-                      )
-                    }
-                  />
-                  <label className="promo-code-row__pct">
-                    <span>%</span>
-                    <input
-                      type="number"
-                      min="1"
-                      max="90"
-                      value={item.discountPercent}
-                      aria-label={`Скидка для ${item.code}`}
-                      onChange={(event) =>
-                        updatePromoCodeField(
-                          item.id,
-                          "discountPercent",
-                          Math.min(90, Math.max(1, Number(event.target.value) || 1)),
-                        )
-                      }
-                    />
-                  </label>
-                  <AdminSelect
-                    value={item.scope}
-                    ariaLabel={`Условие для ${item.code}`}
-                    onChange={(val) =>
-                      updatePromoCodeField(item.id, "scope", val)
-                    }
-                    options={[
-                      { value: "all", label: "На весь заказ" },
-                      { value: "second", label: "На 2-ю вещь (от 2 шт.)" },
-                    ]}
-                  />
-                  <label className="toggle">
-                    <input
-                      type="checkbox"
-                      checked={item.active}
-                      onChange={() => togglePromoCode(item.id)}
-                    />
-                    <span>Активен</span>
-                  </label>
-                  <button
-                    type="button"
-                    className="color-editor__remove"
-                    onClick={() => removePromoCode(item.id)}
-                    aria-label={`Удалить промокод ${item.code}`}
-                  >
-                    <Trash2 size={15} />
-                  </button>
-                </div>
-              ))}
-            </div>
-
-            <form className="promo-add-form" onSubmit={addPromoCode}>
-              <input
-                placeholder="Новый код, напр. SPRING15"
-                value={newPromoCode}
-                onChange={(event) => {
-                  setNewPromoCode(event.target.value.toUpperCase());
-                  setPromoCodeError("");
-                }}
-              />
-              <input
-                type="number"
-                min="1"
-                max="90"
-                value={newPromoPercent}
-                onChange={(event) => setNewPromoPercent(event.target.value)}
-                aria-label="Процент скидки"
-              />
-              <AdminSelect
-                value={newPromoScope}
-                onChange={setNewPromoScope}
-                ariaLabel="Условие скидки"
-                options={[
-                  { value: "all", label: "На весь заказ" },
-                  { value: "second", label: "На 2-ю вещь (от 2 шт.)" },
-                ]}
-              />
-              <button type="submit" className="button button--dark">
-                <Plus size={15} /> Добавить
-              </button>
-            </form>
-            {promoCodeError && (
-              <p className="photo-field__error">{promoCodeError}</p>
-            )}
-          </div>
-        </section>
-        </div>
         )}
 
         {activeTab === "stock" && (
@@ -1443,6 +1321,11 @@ export default function Admin({
                   : "Сбросить каталог к исходному"}
               </button>
             </div>
+            {importError && (
+              <p className="photo-field__error" role="alert">
+                {importError}
+              </p>
+            )}
           </div>
         </section>
         )}
@@ -1450,16 +1333,20 @@ export default function Admin({
 
       {editing && (
         <div
+          ref={modalRef}
           className="modal-layer"
           role="dialog"
           aria-modal="true"
+          aria-labelledby="admin-product-modal-title"
           onClick={(event) => {
             if (event.target === event.currentTarget) setEditing(null);
           }}
         >
           <form className="product-form" onSubmit={persistProduct}>
             <div className="form-head">
-              <h2>{draft.id ? "Изменить товар" : "Новая вещь"}</h2>
+              <h2 id="admin-product-modal-title">
+                {draft.id ? "Изменить товар" : "Новая вещь"}
+              </h2>
               <button
                 type="button"
                 aria-label="Закрыть окно"

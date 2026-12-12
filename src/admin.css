@@ -2,7 +2,7 @@
   min-height: 100vh;
   background: #f5f1eb;
   display: grid;
-  grid-template-columns: 245px 1fr;
+  grid-template-columns: 245px minmax(0, 1fr);
 }
 
 .admin-sidebar {
@@ -180,7 +180,7 @@
 
 .admin-product {
   display: grid;
-  grid-template-columns: 55px minmax(0, 1fr) auto minmax(0, 100px) auto;
+  grid-template-columns: 55px minmax(0, 1fr) minmax(88px, auto) minmax(0, 100px) auto;
   align-items: center;
   gap: 17px;
   padding: 13px 17px;
@@ -202,6 +202,7 @@
   display: grid;
   gap: 5px;
   min-width: 0;
+  overflow-wrap: break-word;
 }
 
 .admin-product b {
@@ -216,6 +217,7 @@
 .admin-product strong {
   font-size: 12px;
   white-space: nowrap;
+  justify-self: end;
 }
 
 .admin-badge {
@@ -828,6 +830,7 @@ textarea {
   }
   .admin-product strong {
     grid-column: 2;
+    justify-self: start;
   }
   .admin-product .admin-actions {
     grid-column: 3;

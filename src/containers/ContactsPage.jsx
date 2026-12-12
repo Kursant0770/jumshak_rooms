@@ -31,13 +31,14 @@ export default function ContactsPage({ brandInfo, onShowToast }) {
   const copyMessage = async (event) => {
     event.preventDefault();
     try {
-      await navigator.clipboard?.writeText(composed);
+      if (!navigator.clipboard) throw new Error("clipboard unavailable");
+      await navigator.clipboard.writeText(composed);
+      setCopied(true);
+      onShowToast?.("Текст сообщения скопирован");
+      setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Игнорируем ограничения буфера обмена, если они есть.
+      onShowToast?.("Не удалось скопировать текст — скопируйте вручную");
     }
-    setCopied(true);
-    onShowToast?.("Текст сообщения скопирован");
-    setTimeout(() => setCopied(false), 2000);
   };
 
   return (

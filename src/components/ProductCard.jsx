@@ -38,6 +38,8 @@ export default function ProductCard({
     () => getDefaultSelection(product).colorId,
   );
   const timerRef = useRef(null);
+  const quickAddRef = useRef(null);
+  const shouldReturnFocusRef = useRef(false);
   // Цвет мог исчезнуть после правки в админке — тогда берём первый доступный.
   const activeColor = product.colors.some((color) => color.id === pickerColor)
     ? pickerColor
@@ -54,9 +56,18 @@ export default function ProductCard({
   );
 
   useEffect(() => {
-    if (!pickerOpen) return undefined;
+    if (!pickerOpen) {
+      if (shouldReturnFocusRef.current) {
+        shouldReturnFocusRef.current = false;
+        quickAddRef.current?.focus({ preventScroll: true });
+      }
+      return undefined;
+    }
     const onKeyDown = (event) => {
-      if (event.key === "Escape") setPickerOpen(false);
+      if (event.key === "Escape") {
+        shouldReturnFocusRef.current = true;
+        setPickerOpen(false);
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -120,6 +131,7 @@ export default function ProductCard({
         </button>
         {!soldOut && (
           <button
+            ref={quickAddRef}
             type="button"
             className={added ? "quick-add quick-add--done" : "quick-add"}
             onClick={handleQuickAdd}
@@ -142,7 +154,10 @@ export default function ProductCard({
             <button
               type="button"
               className="quick-picker__close"
-              onClick={() => setPickerOpen(false)}
+              onClick={() => {
+                shouldReturnFocusRef.current = true;
+                setPickerOpen(false);
+              }}
               aria-label="Закрыть выбор"
             >
               <X size={16} />

@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Reveal, SmartImage } from "../components/Motion";
+import { SmartImage } from "../components/Motion";
 import ProductCard from "../components/ProductCard";
 import VariantSelector from "../components/VariantSelector";
 import { buildWhatsAppUrl } from "../hooks/useStore";
@@ -241,7 +241,7 @@ function ProductView({
         <ArrowLeft size={16} /> В каталог
       </Link>
       <div className="product-view">
-        <Reveal className="product-view__media">
+        <div className="product-view__media">
           {/* Десктоп: фото друг под другом. Планшет и телефон: лента со
               свайпом. key={colorId} — при смене цвета лента начинается
               с первого фото. */}
@@ -277,9 +277,9 @@ function ProductView({
               {activeImage + 1} / {photos.length}
             </p>
           )}
-        </Reveal>
+        </div>
 
-        <Reveal className="product-view__info" delay={90}>
+        <div className="product-view__info">
           <div
             ref={infoRef}
             className={
@@ -453,7 +453,7 @@ function ProductView({
               </dl>
             )}
           </div>
-        </Reveal>
+        </div>
       </div>
 
       {related.length > 0 && (
